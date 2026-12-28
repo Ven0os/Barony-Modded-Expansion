@@ -49,6 +49,12 @@ if (-not (Test-Game $Game)) { Stop-Here ("Barony was not found in this folder: $
 $Game = (Get-Item -LiteralPath $Game).FullName.TrimEnd("\")
 if (Test-Path -LiteralPath "$Game\$marker") { Stop-Here ("This folder is already the modded copy. Choose your original game.") }
 Write-Host (("Your game: ") + $Game)
+# a game outside Steam (GOG, Epic) needs the exe built without Steamworks
+$noSteam = "$Game\" -notmatch "\\steamapps\\"
+if ($noSteam) {
+  if (-not (Test-Path -LiteralPath "$PSScriptRoot\nosteam\barony.exe")) { Stop-Here ("This package only works with the Steam version of Barony.") }
+  Write-Host ("Not a Steam folder: installing the version without Steam (experimental, no Steam lobbies).") -ForegroundColor Yellow
+}
 
 # 2. same version as the mod?
 $other = @()
@@ -93,8 +99,13 @@ robocopy $files $Dest /E /R:1 /W:1 /IS /IT /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { Stop-Here ("Adding the mod failed. Close the modded game, then try again.") }
 foreach ($d in "config", "savegames", "scores", "logfiles", "crashlogs", "mods") { [void](New-Item -ItemType Directory -Force "$Dest\$d") }
 
+if ($noSteam) {
+  Copy-Item -LiteralPath "$PSScriptRoot\nosteam\barony.exe" -Destination "$Dest\barony.exe" -Force
+  Remove-Item -LiteralPath "$Dest\steam_appid.txt", "$Dest\steam_api64.dll" -ErrorAction SilentlyContinue
+}
+
 # 5. check every file of the mod
-$bad = @(Get-ChildItem -LiteralPath $files -Recurse -File | Where-Object { $t = $Dest + $_.FullName.Substring($files.Length); -not (Test-Path -LiteralPath $t) -or (Get-FileHash -LiteralPath $t).Hash -ne (Get-FileHash -LiteralPath $_.FullName).Hash })
+$bad = @(Get-ChildItem -LiteralPath $files -Recurse -File | Where-Object { -not ($noSteam -and ("barony.exe", "steam_appid.txt", "steam_api64.dll" -contains $_.Name)) } | Where-Object { $t = $Dest + $_.FullName.Substring($files.Length); -not (Test-Path -LiteralPath $t) -or (Get-FileHash -LiteralPath $t).Hash -ne (Get-FileHash -LiteralPath $_.FullName).Hash })
 if ($bad) { Stop-Here (("Some files were not copied correctly: ") + ($bad.Name -join ", ")) }
 
 Write-Host ""

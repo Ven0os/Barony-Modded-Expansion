@@ -1,5 +1,5 @@
 @echo off
-rem usage : build.cmd <dossier du jeu> <dossier de compilation>
+rem usage : build.cmd <dossier du jeu> <dossier de compilation> [nosteam]
 call "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\Build\vcvars64.bat" >nul
 set "CM=C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake"
 set "PATH=%CM%\Ninja;%CM%\CMake\bin;%PATH%"
@@ -12,6 +12,8 @@ for %%D in (SDL2 SDL2_image SDL2_net SDL2_ttf fmod libpng16 physfs glew32) do (
     lib /nologo /machine:x64 "/def:%~2\imports\%%D.def" "/out:%~2\imports\%%D.lib" >nul
   )
 )
-cmake -S "%~dp0." -B "%~2" -G Ninja -DCMAKE_BUILD_TYPE=Release >"%~2\configure.log" 2>&1 || (type "%~2\configure.log" & exit /b 1)
+set "OPT="
+if "%~3"=="nosteam" set "OPT=-DNOSTEAM:BOOL=ON"
+cmake -S "%~dp0." -B "%~2" -G Ninja -DCMAKE_BUILD_TYPE=Release %OPT% >"%~2\configure.log" 2>&1 || (type "%~2\configure.log" & exit /b 1)
 cmake --build "%~2" -- -j 6 -k 0 >"%~2\build.log" 2>&1
 echo code %errorlevel%
