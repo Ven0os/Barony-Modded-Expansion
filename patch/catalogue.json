@@ -1,0 +1,1477 @@
+{
+ "general.MAX_SAME_POWER": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "general.GIGA_FOUR_PERCENT": {
+  "value": 25,
+  "unit": "",
+  "note": "un Giga a 3 points de statistique, et parfois 4"
+ },
+ "general.GIGA_PERMILLE": {
+  "value": 15,
+  "unit": "",
+  "note": "1,5 % ; un objet maudit double les chances"
+ },
+ "general.GIGA_CURSED_PERMILLE": {
+  "value": 30,
+  "unit": "",
+  "note": "1,5 % ; un objet maudit double les chances"
+ },
+ "general.GIGA_GAIN": {
+  "value": 5,
+  "unit": "",
+  "note": "un Giga gagne +5, sans limite ; un objet sanctifie gagne +1 (maudit : +0) et s'arrete a +5"
+ },
+ "general.SANCT_MAX": {
+  "value": 5,
+  "unit": "",
+  "note": "un Giga gagne +5, sans limite ; un objet sanctifie gagne +1 (maudit : +0) et s'arrete a +5"
+ },
+ "general.TITHE_PERCENT": {
+  "value": 2,
+  "unit": "",
+  "note": "plafonne : sinon l'or grossirait tout seul"
+ },
+ "general.TITHE_MIN": {
+  "value": 3,
+  "unit": "",
+  "note": "plafonne : sinon l'or grossirait tout seul"
+ },
+ "general.TITHE_MAX": {
+  "value": 10,
+  "unit": "",
+  "note": "plafonne : sinon l'or grossirait tout seul"
+ },
+ "general.BLESSED_FOOD_PERCENT": {
+  "value": 20,
+  "unit": "",
+  "note": ""
+ },
+ "general.FERVOR_PERCENT": {
+  "value": 6,
+  "unit": "",
+  "note": ""
+ },
+ "general.HALO_PERCENT": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "general.CLARITY_PERCENT": {
+  "value": 3,
+  "unit": "",
+  "note": ""
+ },
+ "general.HARVEST_PERCENT": {
+  "value": 4,
+  "unit": "",
+  "note": ""
+ },
+ "general.AEGIS_PERCENT": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "general.THORNS_PERCENT": {
+  "value": 20,
+  "unit": "",
+  "note": ""
+ },
+ "general.PERK_THORNS_PERCENT": {
+  "value": 20,
+  "unit": "",
+  "note": ""
+ },
+ "general.PERK_MEAL_PERCENT": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "general.PERK_MP_PERCENT": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "general.VEIL_PERCENT": {
+  "value": 20,
+  "unit": "",
+  "note": ""
+ },
+ "general.VEIL_SECONDS": {
+  "value": 6,
+  "unit": "",
+  "note": ""
+ },
+ "general.VEIL_BONUS": {
+  "value": 0.2,
+  "unit": "",
+  "note": ""
+ },
+ "general.AEGIS_DELAY": {
+  "value": 8,
+  "unit": "seconds",
+  "note": "sans degats avant la recharge, puis duree de la recharge"
+ },
+ "general.AEGIS_REFILL": {
+  "value": 2,
+  "unit": "seconds",
+  "note": "sans degats avant la recharge, puis duree de la recharge"
+ },
+ "general.SOULBOW_MP": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "general.COWL_REGEN_SECONDS": {
+  "value": 3,
+  "unit": "",
+  "note": ""
+ },
+ "general.MANA_ARROW_COST": {
+  "value": 11,
+  "unit": "",
+  "note": ""
+ },
+ "general.MANA_ARROW_SECONDS": {
+  "value": 30,
+  "unit": "",
+  "note": ""
+ },
+ "general.SHRED_SECONDS": {
+  "value": 8,
+  "unit": "",
+  "note": ""
+ },
+ "general.MANA_INT_POWER": {
+  "value": 5,
+  "unit": "",
+  "note": "+5 % de degats par point d'INT, +75 % au plus"
+ },
+ "general.MANA_POWER_CAP": {
+  "value": 75,
+  "unit": "",
+  "note": "+5 % de degats par point d'INT, +75 % au plus"
+ },
+ "general.MANA_WALL_INT": {
+  "value": 8,
+  "unit": "",
+  "note": "des 8 INT, chaque fleche casse un mur, jamais deux"
+ },
+ "general.HEFT_PERCENT": {
+  "value": 5,
+  "unit": "",
+  "note": "part des PV max que le Colosse ajoute aux coups de toute arme de melee"
+ },
+ "general.STONE_PERCENT": {
+  "value": 80,
+  "unit": "",
+  "note": "absorbe, et ce que l'eclatement en rend"
+ },
+ "general.STONE_HEAL": {
+  "value": 15,
+  "unit": "",
+  "note": "parts des degats subis : rendue en PV, ajoutee au prochain coup"
+ },
+ "general.AFTERSHOCK_PERCENT": {
+  "value": 15,
+  "unit": "",
+  "note": "parts des degats subis : rendue en PV, ajoutee au prochain coup"
+ },
+ "general.AFTERSHOCK_SECONDS": {
+  "value": 30,
+  "unit": "",
+  "note": "parts des degats subis : rendue en PV, ajoutee au prochain coup"
+ },
+ "general.BURST_BASE": {
+  "value": 8,
+  "unit": "",
+  "note": ""
+ },
+ "general.BURST_PER_CON": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "general.BURST_STUN_CON": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "general.SMITE_BONUS": {
+  "value": 0.2,
+  "unit": "",
+  "note": ""
+ },
+ "general.EXECUTE_BONUS": {
+  "value": 0.2,
+  "unit": "",
+  "note": ""
+ },
+ "general.HALO_TICKS": {
+  "value": 6,
+  "unit": "seconds",
+  "note": ""
+ },
+ "general.CLARITY_TICKS": {
+  "value": 8,
+  "unit": "seconds",
+  "note": ""
+ },
+ "general.RAMPART_COOLDOWN": {
+  "value": 45,
+  "unit": "seconds",
+  "note": ""
+ },
+ "general.RAMPART_FACTOR": {
+  "value": 0.7,
+  "unit": "",
+  "note": ""
+ },
+ "general.SHROUD_FACTOR": {
+  "value": 0.85,
+  "unit": "",
+  "note": ""
+ },
+ "general.PUNCH_ALLY_RADIUS": {
+  "value": 4,
+  "unit": "tiles",
+  "note": ""
+ },
+ "general.JUDGEMENT_SECONDS": {
+  "value": 12,
+  "unit": "",
+  "note": ""
+ },
+ "general.JUDGEMENT_COST": {
+  "value": 12,
+  "unit": "",
+  "note": ""
+ },
+ "general.JUDGEMENT_ARMOR": {
+  "value": 0.9,
+  "unit": "",
+  "note": ""
+ },
+ "general.JUDGEMENT_BASE": {
+  "value": 1,
+  "unit": "",
+  "note": ""
+ },
+ "general.JUDGEMENT_STR": {
+  "value": 0.3,
+  "unit": "",
+  "note": "chaque coup de poing ajoute 1, plus 30 % de la Force"
+ },
+ "general.RING_RADIUS": {
+  "value": 2.0,
+  "unit": "tiles",
+  "note": ""
+ },
+ "general.SUMMON_DEAD_COST": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "general.SUMMON_COST": {
+  "value": 1.05,
+  "unit": "",
+  "note": ""
+ },
+ "general.SUMMON_PAIR_INT": {
+  "value": 9,
+  "unit": "",
+  "note": "INT du maitre, equipement compris, pour le 2e serviteur"
+ },
+ "general.SUMMON_INT_PER_STAT": {
+  "value": 3,
+  "unit": "",
+  "note": "+1 aux caracteristiques d'un serviteur tous les 3 INT"
+ },
+ "general.SUMMON_MAX_STAT": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "general.GUARDIAN_HP_PER_INT": {
+  "value": 3,
+  "unit": "",
+  "note": ""
+ },
+ "general.WATCHER_HP_PER_INT": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "general.SUMMON_HEAL_RADIUS": {
+  "value": 8,
+  "unit": "tiles",
+  "note": ""
+ },
+ "general.SUMMON_HEAL_COOLDOWN": {
+  "value": 3,
+  "unit": "seconds",
+  "note": ""
+ },
+ "general.SOUL_RADIUS": {
+  "value": 10,
+  "unit": "tiles",
+  "note": ""
+ },
+ "general.SERVANT_MANA_PERCENT": {
+  "value": 3,
+  "unit": "",
+  "note": ""
+ },
+ "general.SERVANT_MANA_COOLDOWN": {
+  "value": 7,
+  "unit": "seconds",
+  "note": ""
+ },
+ "general.ASSIST_TICKS": {
+  "value": 15,
+  "unit": "seconds",
+  "note": ""
+ },
+ "general.SOUL_COOLDOWN": {
+  "value": 3,
+  "unit": "seconds",
+  "note": ""
+ },
+ "general.HEAD_PERCENT": {
+  "value": 50,
+  "unit": "",
+  "note": "tir a la tete : degats en plus"
+ },
+ "general.BREACH_BASE": {
+  "value": 25,
+  "unit": "",
+  "note": "Gunslinger, un sort sur une porte verrouillee : % de base, puis par point de DEX et de PER"
+ },
+ "general.BREACH_STEP": {
+  "value": 3,
+  "unit": "",
+  "note": "Gunslinger, un sort sur une porte verrouillee : % de base, puis par point de DEX et de PER"
+ },
+ "general.LEGEND_COOLDOWN": {
+  "value": 12,
+  "unit": "seconds",
+  "note": ""
+ },
+ "general.DAGGER_SCRAP": {
+  "value": 8,
+  "unit": "",
+  "note": "de quoi fabriquer la deuxieme dague"
+ },
+ "general.RIFT_RADIUS": {
+  "value": 24.0,
+  "unit": "",
+  "note": "Time Rift : une case et demie"
+ },
+ "general.ECHO_FLIGHT": {
+  "value": 8,
+  "unit": "",
+  "note": "duree du vol d'un trait de l'Echo"
+ },
+ "general.COAT_ARMOR": {
+  "value": 3,
+  "unit": "",
+  "note": ""
+ },
+ "general.STATUS_BASE": {
+  "value": -100,
+  "unit": "",
+  "note": "sous les effets du jeu ; un effet par pouvoir porte"
+ },
+ "assassin.BACKSTAB_DEX": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "assassin.BACKSTAB_HP_PERCENT": {
+  "value": 7,
+  "unit": "",
+  "note": ""
+ },
+ "assassin.DEADLY_DEX": {
+  "value": 21,
+  "unit": "",
+  "note": "DEX 21 : le coup critique du Backstab passe a x3"
+ },
+ "assassin.DASH_COOLDOWN": {
+  "value": 4,
+  "unit": "seconds",
+  "note": ""
+ },
+ "assassin.DASH_DEX": {
+  "value": 10,
+  "unit": "",
+  "note": "DEX 10 : apres un Dash, tous les coups sont critiques et il court plus vite"
+ },
+ "assassin.DASH_CRIT_PERCENT": {
+  "value": 150,
+  "unit": "",
+  "note": "DEX 10 : apres un Dash, tous les coups sont critiques et il court plus vite"
+ },
+ "assassin.DASH_SPEED_TICKS": {
+  "value": 3,
+  "unit": "seconds",
+  "note": "les critiques durent 3,33 s, la vitesse 3 s"
+ },
+ "assassin.WOUND_PERCENT": {
+  "value": 12,
+  "unit": "",
+  "note": ""
+ },
+ "assassin.WOUND_SECONDS": {
+  "value": 3,
+  "unit": "",
+  "note": ""
+ },
+ "assassin.SECOND_PERCENT": {
+  "value": 75,
+  "unit": "",
+  "note": "la main gauche frappe aux trois quarts, juste apres la droite"
+ },
+ "assassin.SECOND_DELAY": {
+  "value": 6,
+  "unit": "",
+  "note": "la main gauche frappe aux trois quarts, juste apres la droite"
+ },
+ "cartes.SPADE_BONUS": {
+  "value": 10,
+  "unit": "",
+  "note": "ce que donne la couleur d'une carte qui touche"
+ },
+ "cartes.MARK_TICKS": {
+  "value": 8,
+  "unit": "seconds",
+  "note": "au moins trois cartes de l'eventail filent vers un ennemi marque"
+ },
+ "cartes.LINK_TICKS": {
+  "value": 5,
+  "unit": "seconds",
+  "note": "au moins trois cartes de l'eventail filent vers un ennemi marque"
+ },
+ "cartes.MARK_BONUS": {
+  "value": 15,
+  "unit": "",
+  "note": "au moins trois cartes de l'eventail filent vers un ennemi marque"
+ },
+ "cartes.FAN_FLIGHT": {
+  "value": 38,
+  "unit": "",
+  "note": "au moins trois cartes de l'eventail filent vers un ennemi marque"
+ },
+ "cartes.THROW_BASE": {
+  "value": 8,
+  "unit": "",
+  "note": "les quatre cartes de Card Throw ensemble ; Card Fan, a chaque ennemi"
+ },
+ "cartes.FAN_BASE": {
+  "value": 9,
+  "unit": "",
+  "note": "les quatre cartes de Card Throw ensemble ; Card Fan, a chaque ennemi"
+ },
+ "cartes.FAN_REACH": {
+  "value": 5,
+  "unit": "tiles",
+  "note": ""
+ },
+ "cartes.BOUNCE_REACH": {
+  "value": 5,
+  "unit": "tiles",
+  "note": ""
+ },
+ "cartes.MARK_REACH": {
+  "value": 14,
+  "unit": "tiles",
+  "note": ""
+ },
+ "cartes.CHASE_REACH": {
+  "value": 7,
+  "unit": "tiles",
+  "note": ""
+ },
+ "cartes.POWER_HOLD": {
+  "value": 40,
+  "unit": "seconds",
+  "note": "effets des mains : rebonds, perte par rebond en %, part des degats de l'explosion en %"
+ },
+ "cartes.ZONE_TICKS": {
+  "value": 8,
+  "unit": "seconds",
+  "note": ""
+ },
+ "cartes.ZONE_HEAL": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "cartes.ZONE_ARMOR": {
+  "value": 15,
+  "unit": "",
+  "note": ""
+ },
+ "cartes.DROP_TICKS": {
+  "value": 14,
+  "unit": "",
+  "note": ""
+ },
+ "cartes.SHOWDOWN_REACH": {
+  "value": 4,
+  "unit": "tiles",
+  "note": ""
+ },
+ "cartes.METEOR_TICKS": {
+  "value": 34,
+  "unit": "",
+  "note": "le temps qu'il tombe"
+ },
+ "cartes.AIMING": {
+  "value": 9,
+  "unit": "",
+  "note": ""
+ },
+ "chronomancien.ECHO_DELAY": {
+  "value": 35,
+  "unit": "",
+  "note": "0,7 seconde"
+ },
+ "chronomancien.REWIND_DELAY": {
+  "value": 3,
+  "unit": "seconds",
+  "note": "Rembobinage ramene plus loin que l'Echo"
+ },
+ "chronomancien.ECHO_PERCENT": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "chronomancien.ECHO_REACH": {
+  "value": 36.0,
+  "unit": "",
+  "note": "l'Echo suit sa cible jusque-la, sinon il en prend une autre"
+ },
+ "chronomancien.REWIND_COOLDOWN": {
+  "value": 20,
+  "unit": "seconds",
+  "note": ""
+ },
+ "chronomancien.REWIND_HEAL_CAP": {
+  "value": 40,
+  "unit": "",
+  "note": "apres un Rembobinage, l'Echo frappe a 100 %"
+ },
+ "chronomancien.REWIND_SLOW_INT": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "chronomancien.REWIND_SLOW_RADIUS": {
+  "value": 3,
+  "unit": "tiles",
+  "note": ""
+ },
+ "chronomancien.RIFT_REACH": {
+  "value": 4,
+  "unit": "tiles",
+  "note": ""
+ },
+ "chronomancien.RIFTED_TICKS": {
+  "value": 6,
+  "unit": "seconds",
+  "note": ""
+ },
+ "colosse.STONE_TICKS": {
+  "value": 4,
+  "unit": "seconds",
+  "note": ""
+ },
+ "colosse.STONE_COOLDOWN": {
+  "value": 15,
+  "unit": "seconds",
+  "note": ""
+ },
+ "colosse.TAUNT_RADIUS": {
+  "value": 5,
+  "unit": "tiles",
+  "note": ""
+ },
+ "colosse.BURST_RADIUS": {
+  "value": 2.5,
+  "unit": "tiles",
+  "note": ""
+ },
+ "colosse.GUARD_RADIUS": {
+  "value": 4,
+  "unit": "tiles",
+  "note": ""
+ },
+ "colosse.GUARD_PERCENT": {
+  "value": 20,
+  "unit": "",
+  "note": ""
+ },
+ "colosse.MONUMENT_STEP": {
+  "value": 100,
+  "unit": "",
+  "note": ""
+ },
+ "croupier.BLADE_DELAY": {
+  "value": 45,
+  "unit": "",
+  "note": ""
+ },
+ "croupier.SLAM_DELAY": {
+  "value": 28,
+  "unit": "",
+  "note": ""
+ },
+ "croupier.CARD_FLIGHT": {
+  "value": 2.6,
+  "unit": "",
+  "note": ""
+ },
+ "croupier.BLADE_RADIUS": {
+  "value": 13.0,
+  "unit": "",
+  "note": ""
+ },
+ "croupier.SLAM_RADIUS": {
+  "value": 20.0,
+  "unit": "",
+  "note": ""
+ },
+ "croupier.ARM_REACH": {
+  "value": 30.0,
+  "unit": "",
+  "note": ""
+ },
+ "croupier.OPEN_TICKS": {
+  "value": 75,
+  "unit": "",
+  "note": "une seconde et demie"
+ },
+ "fusilier.RIFLE_DAMAGE_BASE": {
+  "value": -10,
+  "unit": "",
+  "note": "degats en plus des le depart, puis par niveau, sans limite"
+ },
+ "fusilier.RIFLE_DAMAGE_STEP": {
+  "value": 3,
+  "unit": "",
+  "note": "degats en plus des le depart, puis par niveau, sans limite"
+ },
+ "fusilier.RIFLE_RATE_MAX": {
+  "value": 10,
+  "unit": "",
+  "note": "ni les degats ni le chargeur n'ont de plafond"
+ },
+ "fusilier.RIFLE_REACH_STEPS": {
+  "value": 4096,
+  "unit": "",
+  "note": "portee sans limite : la balle file jusqu'au premier obstacle ; ceci n'est qu'un garde-fou"
+ },
+ "fusilier.RIFLE_FLOORS_PER_EFFECT": {
+  "value": 5,
+  "unit": "",
+  "note": ""
+ },
+ "fusilier.EFFECT_RADIUS": {
+  "value": 5,
+  "unit": "tiles",
+  "note": ""
+ },
+ "fusilier.BLAST_RADIUS": {
+  "value": 2,
+  "unit": "tiles",
+  "note": ""
+ },
+ "fusilier.TESLA_PERCENT": {
+  "value": 5,
+  "unit": "",
+  "note": ""
+ },
+ "fusilier.RICOCHET_PERCENT": {
+  "value": 70,
+  "unit": "",
+  "note": ""
+ },
+ "fusilier.BLAST_PERCENT": {
+  "value": 50,
+  "unit": "",
+  "note": ""
+ },
+ "fusilier.FOCUS_STEP": {
+  "value": 5,
+  "unit": "",
+  "note": ""
+ },
+ "fusilier.FIRE_ODDS": {
+  "value": 50,
+  "unit": "",
+  "note": ""
+ },
+ "fusilier.LEECH_PERCENT": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "fusilier.EXECUTE_PERCENT": {
+  "value": 30,
+  "unit": "",
+  "note": ""
+ },
+ "fusilier.CRIT_MORE": {
+  "value": 20,
+  "unit": "",
+  "note": ""
+ },
+ "fusilier.STUN_ODDS": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "fusilier.FROST_FLIGHT": {
+  "value": 34,
+  "unit": "",
+  "note": "ticks avant que la bombe de givre eclate en l'air"
+ },
+ "fusilier.MAGAZINE_STEP": {
+  "value": 5,
+  "unit": "",
+  "note": "cartouches : au depart, par niveau (sans limite), avec le tambour ; un tir en brule une"
+ },
+ "fusilier.RELOAD_TICKS": {
+  "value": 70,
+  "unit": "",
+  "note": "recharge plus vite avec la cadence"
+ },
+ "fusilier.FROST_TICKS": {
+  "value": 3,
+  "unit": "seconds",
+  "note": ""
+ },
+ "fusilier.ACID_TICKS": {
+  "value": 5,
+  "unit": "seconds",
+  "note": ""
+ },
+ "fusilier.WEALTH_ODDS": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "fusilier.BOUNTY_MAX": {
+  "value": 4,
+  "unit": "",
+  "note": "0,3 % de resistance tous les 1000 d'or, sans plafond"
+ },
+ "fusilier.GOLD_STEP": {
+  "value": 1000,
+  "unit": "",
+  "note": "0,3 % de resistance tous les 1000 d'or, sans plafond"
+ },
+ "fusilier.GOLD_TENTHS": {
+  "value": 3,
+  "unit": "",
+  "note": "0,3 % de resistance tous les 1000 d'or, sans plafond"
+ },
+ "fusilier.PLASMA_REACH": {
+  "value": 1.5,
+  "unit": "tiles",
+  "note": ""
+ },
+ "fusilier.THING_DAMAGE": {
+  "value": 1,
+  "unit": "",
+  "note": "une porte a 15 a 19 points, un coffre une centaine"
+ },
+ "fusilier.HAT_PERCENT": {
+  "value": 40,
+  "unit": "",
+  "note": "une porte a 15 a 19 points, un coffre une centaine"
+ },
+ "fusilier.FROST_BURST_TICKS": {
+  "value": 5,
+  "unit": "seconds",
+  "note": ""
+ },
+ "golem.GOLEM_CON": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "golem.GOLEM_DEX": {
+  "value": -3,
+  "unit": "",
+  "note": ""
+ },
+ "golem.GOLEM_CHR": {
+  "value": -1,
+  "unit": "",
+  "note": ""
+ },
+ "golem.GOLEM_HP": {
+  "value": 4,
+  "unit": "",
+  "note": ""
+ },
+ "golem.GOLEM_MP": {
+  "value": -5,
+  "unit": "",
+  "note": ""
+ },
+ "golem.GOLEM_ROCKS": {
+  "value": 5,
+  "unit": "",
+  "note": ""
+ },
+ "golem.GOLEM_MEAL": {
+  "value": 400,
+  "unit": "",
+  "note": "satiete, % des PV max, temps entre deux cailloux"
+ },
+ "golem.GOLEM_MEAL_HEAL": {
+  "value": 3,
+  "unit": "",
+  "note": "satiete, % des PV max, temps entre deux cailloux"
+ },
+ "legendes.LEGEND_HEAL": {
+  "value": 3,
+  "unit": "",
+  "note": ""
+ },
+ "legendes.PILLAR_HEAL": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "legendes.STAR_PERCENT": {
+  "value": 5,
+  "unit": "",
+  "note": ""
+ },
+ "legendes.WEAKEN_TICKS": {
+  "value": 8,
+  "unit": "seconds",
+  "note": ""
+ },
+ "maison.DOOR_PERMILLE": {
+  "value": 37,
+  "unit": "",
+  "note": "une porte de carte sur 3,7 % des etages ; un Gambler et un Card Soldier dans la partie ajoutent chacun leur part"
+ },
+ "maison.RING_RADIUS_CARDS": {
+  "value": 6.1,
+  "unit": "",
+  "note": "le sol ; un modele de n cases de haut mesure n / 2 unites"
+ },
+ "maison.GAMBLING_BASE": {
+  "value": 15,
+  "unit": "",
+  "note": ""
+ },
+ "maison.GAMBLING_INT": {
+  "value": 3,
+  "unit": "",
+  "note": ""
+ },
+ "mangesort.HEX_BASE": {
+  "value": 10,
+  "unit": "",
+  "note": "degats de base, points par degat en plus, % par point d'INT"
+ },
+ "mangesort.HEX_PER_DAMAGE": {
+  "value": 2,
+  "unit": "",
+  "note": "degats de base, points par degat en plus, % par point d'INT"
+ },
+ "mangesort.HEX_INT_POWER": {
+  "value": 4,
+  "unit": "",
+  "note": "degats de base, points par degat en plus, % par point d'INT"
+ },
+ "mangesort.HEX_DEVOUR_MP": {
+  "value": 3,
+  "unit": "",
+  "note": "en % ; la derniere forme acheve sous 10 % des PV"
+ },
+ "mangesort.BLIGHT_ODDS": {
+  "value": 25,
+  "unit": "",
+  "note": ""
+ },
+ "mangesort.HEX_HUNT_RADIUS": {
+  "value": 7,
+  "unit": "tiles",
+  "note": ""
+ },
+ "mangesort.HEX_HUNT_CONE": {
+  "value": 1.0,
+  "unit": "",
+  "note": ""
+ },
+ "mangesort.HEX_BURST_RADIUS": {
+  "value": 1.5,
+  "unit": "tiles",
+  "note": ""
+ },
+ "marchand.SEVEN_PERCENT": {
+  "value": 7,
+  "unit": "",
+  "note": "trois sept : 7 % de degats, de vie et de mana"
+ },
+ "soldat.SOLDIER_DEX": {
+  "value": 2,
+  "unit": "",
+  "note": "SOLDIER_MELEE : sur dix"
+ },
+ "soldat.SOLDIER_CHR": {
+  "value": 1,
+  "unit": "",
+  "note": "SOLDIER_MELEE : sur dix"
+ },
+ "soldat.SOLDIER_INT": {
+  "value": 1,
+  "unit": "",
+  "note": "SOLDIER_MELEE : sur dix"
+ },
+ "class.Sanctifier.STR": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "class.Sanctifier.CON": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "class.Sanctifier.DEX": {
+  "value": -1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Sanctifier.PER": {
+  "value": -1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Sanctifier.HP": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "class.Sanctifier.skill_UNARMED": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "class.Sanctifier.skill_THAUMATURGY": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "class.Sanctifier.skill_SHIELD": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "class.Sanctifier.skill_LEADERSHIP": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "class.Sanctifier.skill_APPRAISAL": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "class.Sanctifier.INT": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Sanctifier.CHR": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Sanctifier.MP": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Thanaturge.STR": {
+  "value": -1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Thanaturge.DEX": {
+  "value": 1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Thanaturge.INT": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "class.Thanaturge.CHR": {
+  "value": 1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Thanaturge.MP": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "class.Thanaturge.skill_RANGED": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "class.Thanaturge.skill_MYSTICISM": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "class.Thanaturge.skill_THAUMATURGY": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "class.Thanaturge.skill_LEADERSHIP": {
+  "value": 30,
+  "unit": "",
+  "note": ""
+ },
+ "class.Thanaturge.CON": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Thanaturge.PER": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Thanaturge.HP": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gunslinger.CON": {
+  "value": -3,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gunslinger.DEX": {
+  "value": 4,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gunslinger.PER": {
+  "value": 1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gunslinger.HP": {
+  "value": -5,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gunslinger.skill_RANGED": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gunslinger.skill_LOCKPICKING": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gunslinger.skill_APPRAISAL": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gunslinger.STR": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gunslinger.INT": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gunslinger.CHR": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gunslinger.MP": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Assassin.STR": {
+  "value": -1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Assassin.DEX": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "class.Assassin.CON": {
+  "value": -1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Assassin.CHR": {
+  "value": -1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Assassin.skill_STEALTH": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "class.Assassin.skill_SWORD": {
+  "value": 25,
+  "unit": "",
+  "note": ""
+ },
+ "class.Assassin.skill_LOCKPICKING": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "class.Assassin.INT": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Assassin.PER": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Assassin.HP": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Assassin.MP": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Chronomancer.STR": {
+  "value": 1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Chronomancer.DEX": {
+  "value": 1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Chronomancer.INT": {
+  "value": 3,
+  "unit": "",
+  "note": ""
+ },
+ "class.Chronomancer.CHR": {
+  "value": -1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Chronomancer.MP": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "class.Chronomancer.skill_POLEARM": {
+  "value": 35,
+  "unit": "",
+  "note": ""
+ },
+ "class.Chronomancer.skill_MYSTICISM": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "class.Chronomancer.skill_THAUMATURGY": {
+  "value": 25,
+  "unit": "",
+  "note": ""
+ },
+ "class.Chronomancer.CON": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Chronomancer.PER": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Chronomancer.HP": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Colossus.STR": {
+  "value": 1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Colossus.CON": {
+  "value": 4,
+  "unit": "",
+  "note": ""
+ },
+ "class.Colossus.DEX": {
+  "value": -3,
+  "unit": "",
+  "note": ""
+ },
+ "class.Colossus.INT": {
+  "value": -1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Colossus.HP": {
+  "value": 25,
+  "unit": "",
+  "note": ""
+ },
+ "class.Colossus.MP": {
+  "value": -10,
+  "unit": "",
+  "note": ""
+ },
+ "class.Colossus.skill_MACE": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "class.Colossus.skill_SHIELD": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "class.Colossus.skill_LEADERSHIP": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "class.Colossus.PER": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Colossus.CHR": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Hexeater.STR": {
+  "value": -2,
+  "unit": "",
+  "note": ""
+ },
+ "class.Hexeater.CON": {
+  "value": -2,
+  "unit": "",
+  "note": ""
+ },
+ "class.Hexeater.INT": {
+  "value": 4,
+  "unit": "",
+  "note": ""
+ },
+ "class.Hexeater.PER": {
+  "value": 1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Hexeater.HP": {
+  "value": -5,
+  "unit": "",
+  "note": ""
+ },
+ "class.Hexeater.MP": {
+  "value": 15,
+  "unit": "",
+  "note": ""
+ },
+ "class.Hexeater.skill_SORCERY": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "class.Hexeater.skill_MYSTICISM": {
+  "value": 20,
+  "unit": "",
+  "note": ""
+ },
+ "class.Hexeater.skill_POLEARM": {
+  "value": 20,
+  "unit": "",
+  "note": ""
+ },
+ "class.Hexeater.skill_APPRAISAL": {
+  "value": 20,
+  "unit": "",
+  "note": ""
+ },
+ "class.Hexeater.DEX": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Hexeater.CHR": {
+  "value": 0,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gambler.STR": {
+  "value": -2,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gambler.DEX": {
+  "value": 1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gambler.CON": {
+  "value": -2,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gambler.INT": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gambler.PER": {
+  "value": 1,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gambler.CHR": {
+  "value": 2,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gambler.HP": {
+  "value": -5,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gambler.MP": {
+  "value": 10,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gambler.skill_RANGED": {
+  "value": 30,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gambler.skill_SORCERY": {
+  "value": 40,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gambler.skill_TRADING": {
+  "value": 30,
+  "unit": "",
+  "note": ""
+ },
+ "class.Gambler.skill_APPRAISAL": {
+  "value": 20,
+  "unit": "",
+  "note": ""
+ },
+ "spell.Rewind.mana": {
+  "value": 12,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Time_Rift.mana": {
+  "value": 8,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Shadow_Dash.mana": {
+  "value": 5,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Stone_Form.mana": {
+  "value": 5,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Card_Throw.mana": {
+  "value": 5,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Card_Fan.mana": {
+  "value": 16,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Marked_Card.mana": {
+  "value": 5,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Showdown.mana": {
+  "value": 18,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Meteor_Card.mana": {
+  "value": 30,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Hex_Bolt.mana": {
+  "value": 6,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Hex_Fork.mana": {
+  "value": 6,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Hex_Hunt.mana": {
+  "value": 6,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Hex_Burst.mana": {
+  "value": 6,
+  "unit": "MP",
+  "note": ""
+ },
+ "spell.Hex_Maw.mana": {
+  "value": 6,
+  "unit": "MP",
+  "note": ""
+ }
+}

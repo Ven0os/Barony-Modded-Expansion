@@ -4332,7 +4332,7 @@ index 9e18327..c43f09d 100644
  		{
 diff --git a/src/mod_assassin.inl b/src/mod_assassin.inl
 new file mode 100644
-index 0000000..b548669
+index 0000000..8482254
 --- /dev/null
 +++ b/src/mod_assassin.inl
 @@ -0,0 +1,997 @@
@@ -4343,17 +4343,17 @@ index 0000000..b548669
 +
 +	// --- reglages -------------------------------------------------------------
 +	static const int BACKSTAB_LOCK = 6 * TICKS_PER_SECOND;	// apres un Backstab qui ne tue pas
-+	static const int BACKSTAB_CRIT = 2, BACKSTAB_DEX = 10, BACKSTAB_HP_PERCENT = 7;
-+	static const int DEADLY_DEX = 21, DEADLY_CRIT = 3;	// DEX 21 : le coup critique du Backstab passe a x3
++	static const int BACKSTAB_CRIT = 2, BACKSTAB_DEX = ModBalance::get("assassin.BACKSTAB_DEX", 10), BACKSTAB_HP_PERCENT = ModBalance::get("assassin.BACKSTAB_HP_PERCENT", 7);
++	static const int DEADLY_DEX = ModBalance::get("assassin.DEADLY_DEX", 21), DEADLY_CRIT = 3;	// DEX 21 : le coup critique du Backstab passe a x3
 +	static const real_t BACKSTAB_RANGE = 30.0, BACKSTAB_AIM = 0.65, BACKSTAB_BEHIND = 2 * PI / 3;	// dans son dos : le meme arc que le jeu
-+	static const int DASH_COOLDOWN = 4 * TICKS_PER_SECOND;
-+	static const int DASH_DEX = 10, DASH_CRIT_PERCENT = 150;	// DEX 10 : apres un Dash, tous les coups sont critiques et il court plus vite
-+	static const Uint32 DASH_BOON = 167, DASH_SPEED_TICKS = 3 * TICKS_PER_SECOND;	// les critiques durent 3,33 s, la vitesse 3 s
++	static const int DASH_COOLDOWN = ModBalance::get("assassin.DASH_COOLDOWN", 4) * TICKS_PER_SECOND;
++	static const int DASH_DEX = ModBalance::get("assassin.DASH_DEX", 10), DASH_CRIT_PERCENT = ModBalance::get("assassin.DASH_CRIT_PERCENT", 150);	// DEX 10 : apres un Dash, tous les coups sont critiques et il court plus vite
++	static const Uint32 DASH_BOON = 167, DASH_SPEED_TICKS = ModBalance::get("assassin.DASH_SPEED_TICKS", 3) * TICKS_PER_SECOND;	// les critiques durent 3,33 s, la vitesse 3 s
 +	static const real_t DASH_SPEED = 1.15;
-+	static const int WOUND_PERCENT = 12, WOUND_SECONDS = 3;
++	static const int WOUND_PERCENT = ModBalance::get("assassin.WOUND_PERCENT", 12), WOUND_SECONDS = ModBalance::get("assassin.WOUND_SECONDS", 3);
 +	static const int DAGGER_SPEED = 60, PAIR_SPEED = 47;	// ticks gagnes sur 200 : +30 %, puis 5 % de moins avec deux dagues (1,30 x 0,95)
 +	static const real_t DAGGER_LEAN = 0.9, DAGGER_GRIP = -1.5;	// sur le corps : pointe vers l'avant, main au milieu du cuir
-+	static const int SECOND_PERCENT = 75, SECOND_DELAY = 6;	// la main gauche frappe aux trois quarts, juste apres la droite
++	static const int SECOND_PERCENT = ModBalance::get("assassin.SECOND_PERCENT", 75), SECOND_DELAY = ModBalance::get("assassin.SECOND_DELAY", 6);	// la main gauche frappe aux trois quarts, juste apres la droite
 +	static const int DAGGER_METAL = 6, DAGGER_SALVAGE = 2;
 +
 +	// etat partage avec les autres machines, dans MISC_FLAGS[SEAL_FLAG] : cache, et combien d'ennemis l'ont vu faire
@@ -5333,9 +5333,58 @@ index 0000000..b548669
 +		text->setText(dash ? seconds(dash).c_str() : "");
 +		text->setTextColor(dashBoon(player) ? COLOR_BLOOD : makeColorRGB(128, 120, 134));
 +	}
+diff --git a/src/mod_balance.hpp b/src/mod_balance.hpp
+new file mode 100644
+index 0000000..afac7f0
+--- /dev/null
++++ b/src/mod_balance.hpp
+@@ -0,0 +1,43 @@
++// Balance patches: values read once from data/balance.json, next to the executable.
++// A missing file or key keeps the value written in the code.
++#pragma once
++#include <cstdio>
++#include <map>
++#include <string>
++#include <windows.h>
++#include <rapidjson/document.h>
++
++namespace ModBalance
++{
++	inline const std::map<std::string, double>& values()
++	{
++		static const std::map<std::string, double> table = []
++		{
++			std::map<std::string, double> out;
++			char path[MAX_PATH] = "";
++			GetModuleFileNameA(nullptr, path, MAX_PATH);
++			std::string file(path);
++			file = file.substr(0, file.find_last_of("\\/") + 1) + "data\\balance.json";
++			FILE* f = fopen(file.c_str(), "rb");
++			if ( !f ) { return out; }
++			std::string text; char buf[4096]; size_t n;
++			while ( (n = fread(buf, 1, sizeof(buf), f)) > 0 ) { text.append(buf, n); }
++			fclose(f);
++			rapidjson::Document doc;
++			if ( doc.Parse(text.c_str()).HasParseError() || !doc.IsObject() ) { return out; }
++			for ( auto& m : doc.GetObject() ) { if ( m.value.IsNumber() ) { out[m.name.GetString()] = m.value.GetDouble(); } }
++			return out;
++		}();
++		return table;
++	}
++	inline int get(const char* key, int fallback)
++	{
++		auto it = values().find(key);
++		return it == values().end() ? fallback : (int)it->second;
++	}
++	inline double real(const char* key, double fallback)
++	{
++		auto it = values().find(key);
++		return it == values().end() ? fallback : it->second;
++	}
++}
 diff --git a/src/mod_chronomancien.inl b/src/mod_chronomancien.inl
 new file mode 100644
-index 0000000..1a58915
+index 0000000..f271887
 --- /dev/null
 +++ b/src/mod_chronomancien.inl
 @@ -0,0 +1,729 @@
@@ -5348,14 +5397,14 @@ index 0000000..1a58915
 +-------------------------------------------------------------------------------*/
 +
 +	// --- reglages -------------------------------------------------------------
-+	static const int ECHO_DELAY = 35, ECHO_LIMBS = BODY_LIMBS;	// 0,7 seconde
-+	static const int REWIND_DELAY = 3 * TICKS_PER_SECOND;	// Rembobinage ramene plus loin que l'Echo
-+	static const int ECHO_PERCENT = 40, ECHO_STAFF = 10, ECHO_HAT = 5, ECHO_KILL_MANA = 3, STAFF_ATTACK = 2;
-+	static const real_t ECHO_REACH = 36.0;	// l'Echo suit sa cible jusque-la, sinon il en prend une autre
-+	static const int REWIND_COOLDOWN = 20 * TICKS_PER_SECOND, REWIND_MANTLE = 4 * TICKS_PER_SECOND;
-+	static const int REWIND_HEAL_CAP = 40, ECHO_BOON = 5 * TICKS_PER_SECOND;	// apres un Rembobinage, l'Echo frappe a 100 %
-+	static const int REWIND_SLOW_INT = 10, REWIND_SLOW = 3 * TICKS_PER_SECOND;
-+	static const real_t REWIND_SLOW_RADIUS = 3 * 16.0;
++	static const int ECHO_DELAY = ModBalance::get("chronomancien.ECHO_DELAY", 35), ECHO_LIMBS = BODY_LIMBS;	// 0,7 seconde
++	static const int REWIND_DELAY = ModBalance::get("chronomancien.REWIND_DELAY", 3) * TICKS_PER_SECOND;	// Rembobinage ramene plus loin que l'Echo
++	static const int ECHO_PERCENT = ModBalance::get("chronomancien.ECHO_PERCENT", 40), ECHO_STAFF = 10, ECHO_HAT = 5, ECHO_KILL_MANA = 3, STAFF_ATTACK = 2;
++	static const real_t ECHO_REACH = ModBalance::real("chronomancien.ECHO_REACH", 36.0);	// l'Echo suit sa cible jusque-la, sinon il en prend une autre
++	static const int REWIND_COOLDOWN = ModBalance::get("chronomancien.REWIND_COOLDOWN", 20) * TICKS_PER_SECOND, REWIND_MANTLE = 4 * TICKS_PER_SECOND;
++	static const int REWIND_HEAL_CAP = ModBalance::get("chronomancien.REWIND_HEAL_CAP", 40), ECHO_BOON = 5 * TICKS_PER_SECOND;	// apres un Rembobinage, l'Echo frappe a 100 %
++	static const int REWIND_SLOW_INT = ModBalance::get("chronomancien.REWIND_SLOW_INT", 10), REWIND_SLOW = 3 * TICKS_PER_SECOND;
++	static const real_t REWIND_SLOW_RADIUS = ModBalance::get("chronomancien.REWIND_SLOW_RADIUS", 3) * 16.0;
 +
 +	struct Moment { real_t x, y, z, yaw; int hp; LimbPose limbs[ECHO_LIMBS]; };
 +	struct Past { std::vector<Moment> moments; Uint32 uid = 0, last = 0, count = 0; };	// anneau, une case par tick vecu
@@ -5719,7 +5768,7 @@ index 0000000..1a58915
 +	// --- Time Rift : une faille posee au sol, comme Meteor ; l'Echo la rouvre au meme endroit -------
 +	struct Rift { int player; Uint32 caster, at; real_t x, y; int power; };
 +	static std::vector<Rift> rifts;
-+	static const real_t RIFT_REACH = 4 * 16.0;
++	static const real_t RIFT_REACH = ModBalance::get("chronomancien.RIFT_REACH", 4) * 16.0;
 +
 +
 +	static int riftDamage(int player)
@@ -5729,7 +5778,7 @@ index 0000000..1a58915
 +	}
 +
 +	static std::map<Uint32, Uint32> riftedUntil;	// serveur : ennemi [Rifted] jusqu'a ce tick
-+	static const Uint32 RIFTED_TICKS = 6 * TICKS_PER_SECOND;
++	static const Uint32 RIFTED_TICKS = ModBalance::get("chronomancien.RIFTED_TICKS", 6) * TICKS_PER_SECOND;
 +	static bool rifted(const Entity* victim)
 +	{
 +		const auto found = riftedUntil.find(victim->getUID());
@@ -6008,18 +6057,18 @@ index 0000000..1a58915
 +	{
 +		struct Named { int id, mana; const char *english, *french; std::vector<const char*> icon, icone, desc, texte; };
 +		static const Named ALL[] = {
-+			{ SPELL_REWIND, 12, "Rewind", "Rembobinage",
++			{ SPELL_REWIND, ModBalance::get("spell.Rewind.mana", 12), "Rewind", "Rembobinage",
 +				{ "Teleport to where", "you were 3s ago", "Restores HP lost since,", "up to 40% of Max HP", "[Echo] deals 100% for 5s", "10+ Intelligence: [Slow]" },
 +				{ "Téléporte là où tu", "étais il y a 3s", "Rend les PV perdus,", "jusqu'à 40% des PV max", "[Écho] à 100% pendant 5s", "10 d'INT : inflige [Lenteur]" },
 +				{ "20s Cooldown.", "Press [Cast] while equipped", "to invoke." }, { "Recharge : 20s.", "Appuyer sur [Lancer]", "une fois équipé." } },
-+			{ SPELL_TIME_RIFT, 8, "Time Rift", "Faille temporelle",
++			{ SPELL_TIME_RIFT, ModBalance::get("spell.Time_Rift.mana", 8), "Time Rift", "Faille temporelle",
 +				{ "Tears time open where", "you aim, 1.5 tile radius", "Inflicts [Slow], [Rifted]", "Your [Echo] casts it again" },
 +				{ "Déchire le temps au point", "visé, sur 1,5 case", "Inflige [Lenteur], [Rifted]", "Ton [Écho] le relance" },
 +				{ "Press [Cast] while equipped to", "invoke the [Ground Target] effect." }, { "Appuyer sur [Lancer] une fois équipé", "pour choisir la [Cible au sol]." } },
-+			{ SPELL_SHADOW_DASH, 5, "Shadow Dash", "Ruée d'ombre",
++			{ SPELL_SHADOW_DASH, ModBalance::get("spell.Shadow_Dash.mana", 5), "Shadow Dash", "Ruée d'ombre",
 +				{ "Propels caster in", "current moving direction" }, { "Propulse dans la", "direction du mouvement" },
 +				{ "4s Cooldown.", "Casting while stationary", "performs a backwards leap." }, { "Recharge : 4s.", "Immobile, fait un bond", "en arrière." } },
-+			{ SPELL_STONE_FORM, 5, "Stone Form", "Forme de pierre",
++			{ SPELL_STONE_FORM, ModBalance::get("spell.Stone_Form.mana", 5), "Stone Form", "Forme de pierre",
 +				{ "Turns you to stone for 4s", "+80% [Damage Resistance]", "Foes nearby are [Taunted]", "[Shatter] on end, heals 15%", "of the Damage taken" },
 +				{ "Te change en pierre 4s", "+80% [Résistance]", "[Provoque] les ennemis proches", "[Éclate] à la fin et rend 15%", "des dégâts subis en PV" },
 +				{ "15s Cooldown.", "Cast again or attack to", "[Shatter] sooner." }, { "Recharge : 15s.", "Relancer ou attaquer pour", "[Éclater] plus tôt." } },
@@ -6032,23 +6081,23 @@ index 0000000..1a58915
 +			{ SPELL_FROST_BOMB, 0, "Frost Bomb", "Bombe de givre",
 +				{ "Explodes in a 3.45 tile radius", "Inflicts [Slow] for 5s" }, { "Explose sur 3,45 cases", "Inflige [Lenteur] pendant 5s" },
 +				{ "9s Cooldown.", "Press [Cast] while equipped", "to fire it from your rifle." }, { "Recharge : 9s.", "Appuyer sur [Lancer] une fois équipé", "pour tirer avec le fusil." } },
-+			{ SPELL_CARD_THROW, 5, "Card Throw", "", { "Throws 4 random cards from your", "[Deck], and the hand laid on it", "Their suits add effects" }, {}, { "Press [Cast] while equipped", "to invoke." }, {} },
-+			{ SPELL_CARD_FAN, 16, "Card Fan", "", { "Hits every foe in front of", "you with a [Deck] card,", "up to 5 tiles away" }, {}, { "Press [Cast] while equipped", "to invoke." }, {} },
-+			{ SPELL_MARKED_CARD, 5, "Marked Card", "", { "[Marks] a foe for 8s", "Your cards chase it and", "deal +15% Damage to it" }, {}, { "Press [Cast] while equipped", "to invoke." }, {} },
-+			{ SPELL_SHOWDOWN, 18, "Showdown", "", { "Throws your [Drawn Hand], which", "explodes into a zone of", "[Card Enchantment] for 8s" }, {}, { "Needs drawn cards.", "Press [Cast] while equipped", "to invoke." }, {} },
-+			{ SPELL_METEOR_CARD, 30, "Meteor Card", "", { "%+d Magic Damage", "Falls from above, 2 tile radius" }, {}, { "Press [Cast] while equipped to", "invoke the [Ground Target] effect." }, {} },
-+			{ SPELL_MANA_ARROW, 11, "Mana Arrow", "Flèche de mana",
++			{ SPELL_CARD_THROW, ModBalance::get("spell.Card_Throw.mana", 5), "Card Throw", "", { "Throws 4 random cards from your", "[Deck], and the hand laid on it", "Their suits add effects" }, {}, { "Press [Cast] while equipped", "to invoke." }, {} },
++			{ SPELL_CARD_FAN, ModBalance::get("spell.Card_Fan.mana", 16), "Card Fan", "", { "Hits every foe in front of", "you with a [Deck] card,", "up to 5 tiles away" }, {}, { "Press [Cast] while equipped", "to invoke." }, {} },
++			{ SPELL_MARKED_CARD, ModBalance::get("spell.Marked_Card.mana", 5), "Marked Card", "", { "[Marks] a foe for 8s", "Your cards chase it and", "deal +15% Damage to it" }, {}, { "Press [Cast] while equipped", "to invoke." }, {} },
++			{ SPELL_SHOWDOWN, ModBalance::get("spell.Showdown.mana", 18), "Showdown", "", { "Throws your [Drawn Hand], which", "explodes into a zone of", "[Card Enchantment] for 8s" }, {}, { "Needs drawn cards.", "Press [Cast] while equipped", "to invoke." }, {} },
++			{ SPELL_METEOR_CARD, ModBalance::get("spell.Meteor_Card.mana", 30), "Meteor Card", "", { "%+d Magic Damage", "Falls from above, 2 tile radius" }, {}, { "Press [Cast] while equipped to", "invoke the [Ground Target] effect." }, {} },
++			{ SPELL_MANA_ARROW, MANA_ARROW_COST, "Mana Arrow", "Flèche de mana",
 +				{ "[Phases] through foes", "Inflicts [Mana Shred]", "+25% Spell Damage taken, 8s" },
 +				{ "[Traverse] les créatures", "Inflige [Brèche de mana]", "+25% dégâts de sorts subis, 8s" },
 +				{ "Charges your next bow or", "crossbow shot, for 30s.", "Press [Cast] while equipped." }, { "Charge ton prochain tir à l'arc", "ou à l'arbalète, pendant 30s.", "Appuyer sur [Lancer] une fois équipé." } } };
 +#define HEX_CAST { "Press [Cast] while equipped", "to invoke." }, { "Appuyer sur [Lancer]", "une fois équipé." }
 +		static const Named HEX[HEX_FORMS] = { // les cinq formes du sort du Hexeater
-+			{ SPELL_HUNGRY_HEX, 6, "Hex Bolt", "Trait maudit", { "Hurls a hungry maw", "Feed it cursed items", "and it will [Evolve]" }, { "Lance une gueule affamée", "Donne-lui des objets", "maudits : il [Évolue]" }, HEX_CAST },
-+			{ SPELL_HUNGRY_HEX, 6, "Hex Fork", "Fourche maudite", { "Hurls 3 maws", "The side ones deal", "40% Damage" }, { "Lance 3 gueules", "Celles des côtés font", "40% des dégâts" }, HEX_CAST },
-+			{ SPELL_HUNGRY_HEX, 6, "Hex Hunt", "Traque maudite", { "Hurls 3 maws", "They [Hunt] foes", "Side maws: 40% Damage" }, { "Lance 3 gueules", "Elles [Traquent] l'ennemi", "Côtés : 40% des dégâts" }, HEX_CAST },
-+			{ SPELL_HUNGRY_HEX, 6, "Hex Burst", "Éclat maudit", { "Hurls 3 maws", "They [Hunt] foes", "Side maws: 40% Damage", "The big one [Explodes]:", "50% Damage, 1.5 tile radius" },
++			{ SPELL_HUNGRY_HEX, ModBalance::get("spell.Hex_Bolt.mana", 6), "Hex Bolt", "Trait maudit", { "Hurls a hungry maw", "Feed it cursed items", "and it will [Evolve]" }, { "Lance une gueule affamée", "Donne-lui des objets", "maudits : il [Évolue]" }, HEX_CAST },
++			{ SPELL_HUNGRY_HEX, ModBalance::get("spell.Hex_Fork.mana", 6), "Hex Fork", "Fourche maudite", { "Hurls 3 maws", "The side ones deal", "40% Damage" }, { "Lance 3 gueules", "Celles des côtés font", "40% des dégâts" }, HEX_CAST },
++			{ SPELL_HUNGRY_HEX, ModBalance::get("spell.Hex_Hunt.mana", 6), "Hex Hunt", "Traque maudite", { "Hurls 3 maws", "They [Hunt] foes", "Side maws: 40% Damage" }, { "Lance 3 gueules", "Elles [Traquent] l'ennemi", "Côtés : 40% des dégâts" }, HEX_CAST },
++			{ SPELL_HUNGRY_HEX, ModBalance::get("spell.Hex_Burst.mana", 6), "Hex Burst", "Éclat maudit", { "Hurls 3 maws", "They [Hunt] foes", "Side maws: 40% Damage", "The big one [Explodes]:", "50% Damage, 1.5 tile radius" },
 +				{ "Lance 3 gueules", "Elles [Traquent] l'ennemi", "Côtés : 40% des dégâts", "La grande [Explose] :", "50% des dégâts sur 1,5 case" }, HEX_CAST },
-+			{ SPELL_HUNGRY_HEX, 6, "Hex Maw", "Gueule maudite", { "Hurls 3 maws", "They [Hunt] foes", "Side maws: 40% Damage", "The big one [Explodes]:", "50% Damage, 1.5 tile radius", "It [Devours] foes below 10% HP", "and restores 3 MP" },
++			{ SPELL_HUNGRY_HEX, ModBalance::get("spell.Hex_Maw.mana", 6), "Hex Maw", "Gueule maudite", { "Hurls 3 maws", "They [Hunt] foes", "Side maws: 40% Damage", "The big one [Explodes]:", "50% Damage, 1.5 tile radius", "It [Devours] foes below 10% HP", "and restores 3 MP" },
 +				{ "Lance 3 gueules", "Elles [Traquent] l'ennemi", "Côtés : 40% des dégâts", "La grande [Explose] :", "50% des dégâts sur 1,5 case", "Elle [Dévore] sous 10% PV", "et rend 3 PM" }, HEX_CAST } };
 +#undef HEX_CAST
 +		const auto write = [](const Named& one)
@@ -6070,10 +6119,10 @@ index 0000000..1a58915
 +	}
 diff --git a/src/mod_classes.cpp b/src/mod_classes.cpp
 new file mode 100644
-index 0000000..f994cae
+index 0000000..09784e2
 --- /dev/null
 +++ b/src/mod_classes.cpp
-@@ -0,0 +1,5737 @@
+@@ -0,0 +1,5766 @@
 +/*-------------------------------------------------------------------------------
 +	mod_classes : Sanctificateur, Thanaturge et Fusilier (mod non officiel de Barony)
 +-------------------------------------------------------------------------------*/
@@ -6101,6 +6150,7 @@ index 0000000..f994cae
 +#include "mod_tools.hpp"
 +#include "light.hpp"
 +#include "mod_classes.hpp"
++#include "mod_balance.hpp"
 +#include "ui/Image.hpp"
 +#include <sstream>
 +#include <chrono>
@@ -6138,58 +6188,58 @@ index 0000000..f994cae
 +	static const Uint32 RELIC_APPEARANCE_BASE = 0x4D440000;	// marque des reliques, meme principe
 +	static const Uint32 SANCT_RELIC_BIT = 0x00008000;	// une relique purifiee reste une relique
 +	// pouvoirs des objets purifies : forts sans casser le jeu, deux objets au plus cumulent le meme
-+	static const int MAX_SAME_POWER = 2;
++	static const int MAX_SAME_POWER = ModBalance::get("general.MAX_SAME_POWER", 2);
 +	static const int POWER_SHIFT = 10;	// l'apparence retient aussi quel pouvoir a ete tire
 +	static const int STAT_SHIFT = 7;	// et quelle statistique gagne +1
 +	static const Uint32 POWER_MASK = 15;
-+	static const int GIGA_FOUR_PERCENT = 25;	// un Giga a 3 points de statistique, et parfois 4
++	static const int GIGA_FOUR_PERCENT = ModBalance::get("general.GIGA_FOUR_PERCENT", 25);	// un Giga a 3 points de statistique, et parfois 4
 +	static const Uint32 CRIT_BIT = 1u << 14;	// purification critique : deux points de statistique au lieu d'un
-+	static const int GIGA_PERMILLE = 15, GIGA_CURSED_PERMILLE = 30;	// 1,5 % ; un objet maudit double les chances
-+	static const int GIGA_GAIN = 5, SANCT_MAX = 5;	// un Giga gagne +5, sans limite ; un objet sanctifie gagne +1 (maudit : +0) et s'arrete a +5
++	static const int GIGA_PERMILLE = ModBalance::get("general.GIGA_PERMILLE", 15), GIGA_CURSED_PERMILLE = ModBalance::get("general.GIGA_CURSED_PERMILLE", 30);	// 1,5 % ; un objet maudit double les chances
++	static const int GIGA_GAIN = ModBalance::get("general.GIGA_GAIN", 5), SANCT_MAX = ModBalance::get("general.SANCT_MAX", 5);	// un Giga gagne +5, sans limite ; un objet sanctifie gagne +1 (maudit : +0) et s'arrete a +5
 +	// passifs en pour cent : ils suivent les PV, les PM ou l'or du porteur, avec 1 au minimum
 +	static const int FEAST_HUNGER = 10;	// 1 % d'une jauge de faim pleine
-+	static const int TITHE_PERCENT = 2, TITHE_MIN = 3, TITHE_MAX = 10;	// plafonne : sinon l'or grossirait tout seul
-+	static const int BLESSED_FOOD_PERCENT = 20;
-+	static const int FERVOR_PERCENT = 6, HALO_PERCENT = 2, CLARITY_PERCENT = 3, HARVEST_PERCENT = 4, AEGIS_PERCENT = 10, THORNS_PERCENT = 20;
-+	static const int PERK_THORNS_PERCENT = 20, PERK_MEAL_PERCENT = 10, PERK_MP_PERCENT = 2;
++	static const int TITHE_PERCENT = ModBalance::get("general.TITHE_PERCENT", 2), TITHE_MIN = ModBalance::get("general.TITHE_MIN", 3), TITHE_MAX = ModBalance::get("general.TITHE_MAX", 10);	// plafonne : sinon l'or grossirait tout seul
++	static const int BLESSED_FOOD_PERCENT = ModBalance::get("general.BLESSED_FOOD_PERCENT", 20);
++	static const int FERVOR_PERCENT = ModBalance::get("general.FERVOR_PERCENT", 6), HALO_PERCENT = ModBalance::get("general.HALO_PERCENT", 2), CLARITY_PERCENT = ModBalance::get("general.CLARITY_PERCENT", 3), HARVEST_PERCENT = ModBalance::get("general.HARVEST_PERCENT", 4), AEGIS_PERCENT = ModBalance::get("general.AEGIS_PERCENT", 10), THORNS_PERCENT = ModBalance::get("general.THORNS_PERCENT", 20);
++	static const int PERK_THORNS_PERCENT = ModBalance::get("general.PERK_THORNS_PERCENT", 20), PERK_MEAL_PERCENT = ModBalance::get("general.PERK_MEAL_PERCENT", 10), PERK_MP_PERCENT = ModBalance::get("general.PERK_MP_PERCENT", 2);
 +	static int share(int whole, int percent) { return percent <= 0 ? 0 : std::max(1, (int)std::lround(whole * percent / 100.0)); }
-+	static const int VEIL_PERCENT = 20, VEIL_SECONDS = 6;
-+	static const real_t VEIL_BONUS = 0.20;
++	static const int VEIL_PERCENT = ModBalance::get("general.VEIL_PERCENT", 20), VEIL_SECONDS = ModBalance::get("general.VEIL_SECONDS", 6);
++	static const real_t VEIL_BONUS = ModBalance::real("general.VEIL_BONUS", 0.20);
 +	static Uint32 veilUntil[MAXPLAYERS] = { 0 };
-+	static const Uint32 AEGIS_DELAY = 8 * TICKS_PER_SECOND, AEGIS_REFILL = 2 * TICKS_PER_SECOND;	// sans degats avant la recharge, puis duree de la recharge
-+	static const int SOULBOW_MP = 2;
-+	static const int COWL_REGEN_SECONDS = 3;
++	static const Uint32 AEGIS_DELAY = ModBalance::get("general.AEGIS_DELAY", 8) * TICKS_PER_SECOND, AEGIS_REFILL = ModBalance::get("general.AEGIS_REFILL", 2) * TICKS_PER_SECOND;	// sans degats avant la recharge, puis duree de la recharge
++	static const int SOULBOW_MP = ModBalance::get("general.SOULBOW_MP", 2);
++	static const int COWL_REGEN_SECONDS = ModBalance::get("general.COWL_REGEN_SECONDS", 3);
 +	// Fleche de mana : un sort qui arme le prochain tir, et qui grandit avec l'INT
-+	static const int MANA_ARROW_COST = 11, MANA_ARROW_SECONDS = 30, SHRED_SECONDS = 8;
++	static const int MANA_ARROW_COST = ModBalance::get("general.MANA_ARROW_COST", 11), MANA_ARROW_SECONDS = ModBalance::get("general.MANA_ARROW_SECONDS", 30), SHRED_SECONDS = ModBalance::get("general.SHRED_SECONDS", 8);
 +	static const Uint32 MANA_ARROW_LIFE = 3 * TICKS_PER_SECOND; // 65 cases a sa vitesse
-+	static const int MANA_INT_POWER = 5, MANA_POWER_CAP = 75;	// +5 % de degats par point d'INT, +75 % au plus
-+	static const int MANA_WALL_INT = 8;	// des 8 INT, chaque fleche casse un mur, jamais deux
++	static const int MANA_INT_POWER = ModBalance::get("general.MANA_INT_POWER", 5), MANA_POWER_CAP = ModBalance::get("general.MANA_POWER_CAP", 75);	// +5 % de degats par point d'INT, +75 % au plus
++	static const int MANA_WALL_INT = ModBalance::get("general.MANA_WALL_INT", 8);	// des 8 INT, chaque fleche casse un mur, jamais deux
 +	static int manaWalls[32] = { 0 };	// murs que chaque fleche peut encore casser
 +	static Uint32 manaArrows[32] = { 0 };
 +	static std::map<Uint32, Uint32> shredUntil; // uid de la cible -> fin de l'effet
 +	// Colosse
-+	static const int HEFT_PERCENT = 5;	// part des PV max que le Colosse ajoute aux coups de toute arme de melee
-+	static const int STONE_PERCENT = 80, STONE_RETURN = 50;	// absorbe, et ce que l'eclatement en rend
-+	static const int STONE_HEAL = 15, AFTERSHOCK_PERCENT = 15, AFTERSHOCK_SECONDS = 30;	// parts des degats subis : rendue en PV, ajoutee au prochain coup
-+	static const int BURST_BASE = 8, BURST_PER_CON = 2, BURST_STUN_CON = 10;
++	static const int HEFT_PERCENT = ModBalance::get("general.HEFT_PERCENT", 5);	// part des PV max que le Colosse ajoute aux coups de toute arme de melee
++	static const int STONE_PERCENT = ModBalance::get("general.STONE_PERCENT", 80), STONE_RETURN = 50;	// absorbe, et ce que l'eclatement en rend
++	static const int STONE_HEAL = ModBalance::get("general.STONE_HEAL", 15), AFTERSHOCK_PERCENT = ModBalance::get("general.AFTERSHOCK_PERCENT", 15), AFTERSHOCK_SECONDS = ModBalance::get("general.AFTERSHOCK_SECONDS", 30);	// parts des degats subis : rendue en PV, ajoutee au prochain coup
++	static const int BURST_BASE = ModBalance::get("general.BURST_BASE", 8), BURST_PER_CON = ModBalance::get("general.BURST_PER_CON", 2), BURST_STUN_CON = ModBalance::get("general.BURST_STUN_CON", 10);
 +	static int burstPower(int CON, real_t absorbed) { return BURST_BASE + BURST_PER_CON * std::max(0, CON) + (int)std::lround(absorbed * STONE_RETURN / 100.0); }
-+	static const real_t SMITE_BONUS = 0.20;
-+	static const real_t EXECUTE_BONUS = 0.20;
-+	static const int HALO_TICKS = 6 * TICKS_PER_SECOND;
-+	static const int CLARITY_TICKS = 8 * TICKS_PER_SECOND;
-+	static const int RAMPART_COOLDOWN = 45 * TICKS_PER_SECOND;
-+	static const real_t RAMPART_FACTOR = 0.70;
-+	static const real_t SHROUD_FACTOR = 0.85;
-+	static const real_t PUNCH_ALLY_RADIUS = 4 * 16.0;
++	static const real_t SMITE_BONUS = ModBalance::real("general.SMITE_BONUS", 0.20);
++	static const real_t EXECUTE_BONUS = ModBalance::real("general.EXECUTE_BONUS", 0.20);
++	static const int HALO_TICKS = ModBalance::get("general.HALO_TICKS", 6) * TICKS_PER_SECOND;
++	static const int CLARITY_TICKS = ModBalance::get("general.CLARITY_TICKS", 8) * TICKS_PER_SECOND;
++	static const int RAMPART_COOLDOWN = ModBalance::get("general.RAMPART_COOLDOWN", 45) * TICKS_PER_SECOND;
++	static const real_t RAMPART_FACTOR = ModBalance::real("general.RAMPART_FACTOR", 0.70);
++	static const real_t SHROUD_FACTOR = ModBalance::real("general.SHROUD_FACTOR", 0.85);
++	static const real_t PUNCH_ALLY_RADIUS = ModBalance::get("general.PUNCH_ALLY_RADIUS", 4) * 16.0;
 +
 +	// Jugement de Pugiliste
-+	static const int JUDGEMENT_SECONDS = 12, JUDGEMENT_COST = 12;
-+	static const real_t JUDGEMENT_ARMOR = 0.90;
-+	static const int JUDGEMENT_BASE = 1;
-+	static const real_t JUDGEMENT_STR = 0.3;	// chaque coup de poing ajoute 1, plus 30 % de la Force
++	static const int JUDGEMENT_SECONDS = ModBalance::get("general.JUDGEMENT_SECONDS", 12), JUDGEMENT_COST = ModBalance::get("general.JUDGEMENT_COST", 12);
++	static const real_t JUDGEMENT_ARMOR = ModBalance::real("general.JUDGEMENT_ARMOR", 0.90);
++	static const int JUDGEMENT_BASE = ModBalance::get("general.JUDGEMENT_BASE", 1);
++	static const real_t JUDGEMENT_STR = ModBalance::real("general.JUDGEMENT_STR", 0.3);	// chaque coup de poing ajoute 1, plus 30 % de la Force
 +	static const int JUDGEMENT_BACKLASH = 10;	// le contrecoup, en pour cent des PV max, quand il s'eteint ; il ne tue jamais
 +	real_t judgementLifesteal = 0.05;	// part des degats des poings rendue en PV
-+	static const real_t RING_RADIUS = 2.0 * 16.0;
++	static const real_t RING_RADIUS = ModBalance::real("general.RING_RADIUS", 2.0) * 16.0;
 +
 +	// cases libres de Stat::MISC_FLAGS, sauvegardees par le jeu
 +	static const int CURSE_FLAG = 30;	// maledictions brisees depuis le debut de la partie
@@ -6197,19 +6247,19 @@ index 0000000..f994cae
 +	static const int VEIL_USED = 0x100;	// dans SEAL_FLAG (MISC_FLAGS est plein) : le Voile des ames a servi, une fois par partie
 +
 +	static const int SUMMON_DEAD_FLAG = 1;	// octet bas (inutilise par le jeu) de playerSummonPERCHR
-+	static const int SUMMON_DEAD_COST = 2;
-+	static const real_t SUMMON_COST = 1.05;
-+	static const int SUMMON_PAIR_INT = 9;	// INT du maitre, equipement compris, pour le 2e serviteur
-+	static const int SUMMON_INT_PER_STAT = 3;	// +1 aux caracteristiques d'un serviteur tous les 3 INT
-+	static const int SUMMON_MAX_STAT = 10;
-+	static const int GUARDIAN_HP_PER_INT = 3, WATCHER_HP_PER_INT = 2;
++	static const int SUMMON_DEAD_COST = ModBalance::get("general.SUMMON_DEAD_COST", 2);
++	static const real_t SUMMON_COST = ModBalance::real("general.SUMMON_COST", 1.05);
++	static const int SUMMON_PAIR_INT = ModBalance::get("general.SUMMON_PAIR_INT", 9);	// INT du maitre, equipement compris, pour le 2e serviteur
++	static const int SUMMON_INT_PER_STAT = ModBalance::get("general.SUMMON_INT_PER_STAT", 3);	// +1 aux caracteristiques d'un serviteur tous les 3 INT
++	static const int SUMMON_MAX_STAT = ModBalance::get("general.SUMMON_MAX_STAT", 10);
++	static const int GUARDIAN_HP_PER_INT = ModBalance::get("general.GUARDIAN_HP_PER_INT", 3), WATCHER_HP_PER_INT = ModBalance::get("general.WATCHER_HP_PER_INT", 2);
 +	static const int GAUGE_LIFT = 44;	// au minimum une rangee d'icones d'etat entre les PV et les jauges
-+	static const real_t SUMMON_HEAL_RADIUS = 8 * 16.0;
-+	static const int SUMMON_HEAL_COOLDOWN = 3 * TICKS_PER_SECOND;
++	static const real_t SUMMON_HEAL_RADIUS = ModBalance::get("general.SUMMON_HEAL_RADIUS", 8) * 16.0;
++	static const int SUMMON_HEAL_COOLDOWN = ModBalance::get("general.SUMMON_HEAL_COOLDOWN", 3) * TICKS_PER_SECOND;
 +
-+	static const real_t SOUL_RADIUS = 10 * 16.0;
-+	static const int SERVANT_MANA_PERCENT = 3, SERVANT_MANA_COOLDOWN = 7 * TICKS_PER_SECOND, ASSIST_TICKS = 15 * TICKS_PER_SECOND;
-+	static const int SOUL_COOLDOWN = 3 * TICKS_PER_SECOND;
++	static const real_t SOUL_RADIUS = ModBalance::get("general.SOUL_RADIUS", 10) * 16.0;
++	static const int SERVANT_MANA_PERCENT = ModBalance::get("general.SERVANT_MANA_PERCENT", 3), SERVANT_MANA_COOLDOWN = ModBalance::get("general.SERVANT_MANA_COOLDOWN", 7) * TICKS_PER_SECOND, ASSIST_TICKS = ModBalance::get("general.ASSIST_TICKS", 15) * TICKS_PER_SECOND;
++	static const int SOUL_COOLDOWN = ModBalance::get("general.SOUL_COOLDOWN", 3) * TICKS_PER_SECOND;
 +
 +	// modeles ajoutes a la fin de models.txt, dans l'ordre de moddev/models.py
 +	static const int MODEL_BASE = FIRST_MODEL;
@@ -6342,7 +6392,7 @@ index 0000000..f994cae
 +	static real_t goldGuard(int player);
 +	static void fireRifle(Entity* shooter, Entity* arrow);
 +	static real_t critTimes(int player, int percent);
-+	static const int HEAD_PERCENT = 50;	// tir a la tete : degats en plus
++	static const int HEAD_PERCENT = ModBalance::get("general.HEAD_PERCENT", 50);	// tir a la tete : degats en plus
 +	static const real_t AIM_TOP = -7.5, AIM_BOTTOM = 6.5;	// le plafond et le sol, pour une balle
 +	static bool bulletFly(Entity* arrow, real_t vx, real_t vy, bool& hitSomething);	// faux : ce n'est pas une balle du fusil
 +	static bool bulletTick(Entity* my);	// vrai : la balle vient de disparaitre
@@ -6358,7 +6408,7 @@ index 0000000..f994cae
 +	static int gunSpellID(int player);
 +	static std::string rifleIcon(const char* name);
 +	static const int HEX_FORMS = 5;
-+	static const int BREACH_BASE = 25, BREACH_STEP = 3;	// Gunslinger, un sort sur une porte verrouillee : % de base, puis par point de DEX et de PER
++	static const int BREACH_BASE = ModBalance::get("general.BREACH_BASE", 25), BREACH_STEP = ModBalance::get("general.BREACH_STEP", 3);	// Gunslinger, un sort sur une porte verrouillee : % de base, puis par point de DEX et de PER
 +	static int hatPercent(const Item* hat);
 +	static int hatDamage(const Item* hat, int power);
 +	static int riflePower(int player);
@@ -6466,7 +6516,7 @@ index 0000000..f994cae
 +	static bool stoneSeenOn(int player);
 +
 +	// Armes legendaires : ces fonctions sont dans mod_legendes.inl, inclus plus bas
-+	static const int LEGEND_COUNT = 5, LEGEND_COOLDOWN = 12 * TICKS_PER_SECOND;
++	static const int LEGEND_COUNT = 5, LEGEND_COOLDOWN = ModBalance::get("general.LEGEND_COOLDOWN", 12) * TICKS_PER_SECOND;
 +	static Uint32 legendReadyAt[MAXPLAYERS] = { 0 };	// un seul delai par joueur : changer d'arme ne recharge rien
 +	static int legendOf(const Item* item);
 +	static std::string legendIcon(int which, bool lit);
@@ -6478,7 +6528,7 @@ index 0000000..f994cae
 +	static const int STAR_HOP = 9, LEGEND_STUN = 2 * TICKS_PER_SECOND; // duree d'un rebond de l'etoile ; etourdissement de Sharur
 +
 +	// Assassin : ces fonctions sont dans mod_assassin.inl, inclus plus bas
-+	static const int DAGGER_SCRAP = 8;	// de quoi fabriquer la deuxieme dague
++	static const int DAGGER_SCRAP = ModBalance::get("general.DAGGER_SCRAP", 8);	// de quoi fabriquer la deuxieme dague
 +	static const int SHADE_BYTES = 32;	// taille de 'MODC'
 +	static Uint32 shadeReadyAt[MAXPLAYERS] = { 0 };	// le camouflage revient a ce tick
 +	static Uint32 shadeVictim[MAXPLAYERS] = { 0 };	// ennemi que le Backstab toucherait maintenant
@@ -7080,8 +7130,8 @@ index 0000000..f994cae
 +	}
 +
 +	static const real_t RAIL_REACH = 16 * 256.0;	// Railgun : jusqu'au premier mur, quelle que soit la distance
-+	static const real_t RIFT_RADIUS = 24.0;	// Time Rift : une case et demie
-+	static const int ECHO_FLIGHT = 8;	// duree du vol d'un trait de l'Echo
++	static const real_t RIFT_RADIUS = ModBalance::real("general.RIFT_RADIUS", 24.0);	// Time Rift : une case et demie
++	static const int ECHO_FLIGHT = ModBalance::get("general.ECHO_FLIGHT", 8);	// duree du vol d'un trait de l'Echo
 +	static const real_t ECHO_RENDER = 3.0;	// teinte de l'Echo, voir cvar_color_echo dans opengl.cpp
 +
 +	static real_t wallAhead(real_t x, real_t y, real_t yaw, real_t most) // distance jusqu'au premier mur
@@ -7959,7 +8009,7 @@ index 0000000..f994cae
 +
 +	static bool wears(const Item* item, ItemType type) { return item && item->type == type && relicOf(item); }
 +
-+	static const int COAT_ARMOR = 3;
++	static const int COAT_ARMOR = ModBalance::get("general.COAT_ARMOR", 3);
 +	static bool timeGear(int type) { return type == HOOD_TEAL || type == TUNIC_BLOUSE || type == GAUNTLETS || type == STEEL_BOOTS; }	// la tenue du Chronomancer
 +	bool isBuiltIn(const Item* item) { return gunOf(item) || wears(item, TUNIC) || isBare(item); }
 +	bool isBare(const Item* item) { return wears(item, LOAFERS) || wears(item, BRACERS); } // ses bottes et ses gants : pour l'allure, sans armure ni enchantement // le fusil, le manteau et les bottes du Gunslinger ne le quittent jamais
@@ -8366,124 +8416,152 @@ index 0000000..f994cae
 +	{
 +		if ( classnum == CLASS_SANCTIFIER )
 +		{
-+			stat->STR += 2;
-+			stat->CON += 2;
-+			stat->DEX -= 1;
-+			stat->PER -= 1;
++			stat->INT += ModBalance::get("class.Sanctifier.INT", 0);
++			stat->CHR += ModBalance::get("class.Sanctifier.CHR", 0);
++			stat->MAXMP += ModBalance::get("class.Sanctifier.MP", 0);
++			stat->MP += ModBalance::get("class.Sanctifier.MP", 0);
++			stat->STR += ModBalance::get("class.Sanctifier.STR", 2);
++			stat->CON += ModBalance::get("class.Sanctifier.CON", 2);
++			stat->DEX += ModBalance::get("class.Sanctifier.DEX", -1);
++			stat->PER += ModBalance::get("class.Sanctifier.PER", -1);
 +
-+			stat->MAXHP += 10;
-+			stat->HP += 10;
++			stat->MAXHP += ModBalance::get("class.Sanctifier.HP", 10);
++			stat->HP += ModBalance::get("class.Sanctifier.HP", 10);
 +
-+			stat->setProficiency(PRO_UNARMED, 40);
-+			stat->setProficiency(PRO_THAUMATURGY, 40);
-+			stat->setProficiency(PRO_SHIELD, 10);
-+			stat->setProficiency(PRO_LEADERSHIP, 10);
-+			stat->setProficiency(PRO_APPRAISAL, 10);
++			stat->setProficiency(PRO_UNARMED, ModBalance::get("class.Sanctifier.skill_UNARMED", 40));
++			stat->setProficiency(PRO_THAUMATURGY, ModBalance::get("class.Sanctifier.skill_THAUMATURGY", 40));
++			stat->setProficiency(PRO_SHIELD, ModBalance::get("class.Sanctifier.skill_SHIELD", 10));
++			stat->setProficiency(PRO_LEADERSHIP, ModBalance::get("class.Sanctifier.skill_LEADERSHIP", 10));
++			stat->setProficiency(PRO_APPRAISAL, ModBalance::get("class.Sanctifier.skill_APPRAISAL", 10));
 +		}
 +		else if ( classnum == CLASS_THANATURGE )
 +		{
-+			stat->STR -= 1;
-+			stat->DEX += 1;
-+			stat->INT += 2;
-+			stat->CHR += 1;
++			stat->CON += ModBalance::get("class.Thanaturge.CON", 0);
++			stat->PER += ModBalance::get("class.Thanaturge.PER", 0);
++			stat->MAXHP += ModBalance::get("class.Thanaturge.HP", 0);
++			stat->HP += ModBalance::get("class.Thanaturge.HP", 0);
++			stat->STR += ModBalance::get("class.Thanaturge.STR", -1);
++			stat->DEX += ModBalance::get("class.Thanaturge.DEX", 1);
++			stat->INT += ModBalance::get("class.Thanaturge.INT", 2);
++			stat->CHR += ModBalance::get("class.Thanaturge.CHR", 1);
 +
-+			stat->MAXMP += 10;
-+			stat->MP += 10;
++			stat->MAXMP += ModBalance::get("class.Thanaturge.MP", 10);
++			stat->MP += ModBalance::get("class.Thanaturge.MP", 10);
 +
-+			stat->setProficiency(PRO_RANGED, 40);
-+			stat->setProficiency(PRO_MYSTICISM, 40);
-+			stat->setProficiency(PRO_THAUMATURGY, 40);
-+			stat->setProficiency(PRO_LEADERSHIP, 30);
++			stat->setProficiency(PRO_RANGED, ModBalance::get("class.Thanaturge.skill_RANGED", 40));
++			stat->setProficiency(PRO_MYSTICISM, ModBalance::get("class.Thanaturge.skill_MYSTICISM", 40));
++			stat->setProficiency(PRO_THAUMATURGY, ModBalance::get("class.Thanaturge.skill_THAUMATURGY", 40));
++			stat->setProficiency(PRO_LEADERSHIP, ModBalance::get("class.Thanaturge.skill_LEADERSHIP", 30));
 +		}
 +		else if ( classnum == CLASS_FUSILIER ) // tres rapide, tres fragile, jamais d'armure : seulement des bijoux, un masque et une cape
 +		{
-+			stat->CON -= 3;
-+			stat->DEX += 4;
-+			stat->PER += 1;
++			stat->STR += ModBalance::get("class.Gunslinger.STR", 0);
++			stat->INT += ModBalance::get("class.Gunslinger.INT", 0);
++			stat->CHR += ModBalance::get("class.Gunslinger.CHR", 0);
++			stat->MAXMP += ModBalance::get("class.Gunslinger.MP", 0);
++			stat->MP += ModBalance::get("class.Gunslinger.MP", 0);
++			stat->CON += ModBalance::get("class.Gunslinger.CON", -3);
++			stat->DEX += ModBalance::get("class.Gunslinger.DEX", 4);
++			stat->PER += ModBalance::get("class.Gunslinger.PER", 1);
 +
-+			stat->MAXHP -= 5;	// 25 PV
-+			stat->HP -= 5;
++			stat->MAXHP += ModBalance::get("class.Gunslinger.HP", -5);	// 25 PV
++			stat->HP += ModBalance::get("class.Gunslinger.HP", -5);
 +
-+			stat->setProficiency(PRO_RANGED, 40);
-+			stat->setProficiency(PRO_LOCKPICKING, 10);
-+			stat->setProficiency(PRO_APPRAISAL, 10);
++			stat->setProficiency(PRO_RANGED, ModBalance::get("class.Gunslinger.skill_RANGED", 40));
++			stat->setProficiency(PRO_LOCKPICKING, ModBalance::get("class.Gunslinger.skill_LOCKPICKING", 10));
++			stat->setProficiency(PRO_APPRAISAL, ModBalance::get("class.Gunslinger.skill_APPRAISAL", 10));
 +		}
 +		else if ( classnum == CLASS_ASSASSIN )
 +		{
-+			stat->STR -= 1;
-+			stat->DEX += 2;
-+			stat->CON -= 1;
-+			stat->CHR -= 1;
++			stat->INT += ModBalance::get("class.Assassin.INT", 0);
++			stat->PER += ModBalance::get("class.Assassin.PER", 0);
++			stat->MAXHP += ModBalance::get("class.Assassin.HP", 0);
++			stat->HP += ModBalance::get("class.Assassin.HP", 0);
++			stat->MAXMP += ModBalance::get("class.Assassin.MP", 0);
++			stat->MP += ModBalance::get("class.Assassin.MP", 0);
++			stat->STR += ModBalance::get("class.Assassin.STR", -1);
++			stat->DEX += ModBalance::get("class.Assassin.DEX", 2);
++			stat->CON += ModBalance::get("class.Assassin.CON", -1);
++			stat->CHR += ModBalance::get("class.Assassin.CHR", -1);
 +
-+			stat->setProficiency(PRO_STEALTH, 40);
-+			stat->setProficiency(PRO_SWORD, 25);
-+			stat->setProficiency(PRO_LOCKPICKING, 10);	// de quoi se servir du kit de bricolage
++			stat->setProficiency(PRO_STEALTH, ModBalance::get("class.Assassin.skill_STEALTH", 40));
++			stat->setProficiency(PRO_SWORD, ModBalance::get("class.Assassin.skill_SWORD", 25));
++			stat->setProficiency(PRO_LOCKPICKING, ModBalance::get("class.Assassin.skill_LOCKPICKING", 10));	// de quoi se servir du kit de bricolage
 +		}
 +		else if ( classnum == CLASS_CHRONOMANCER )
 +		{
-+			stat->STR += 1;
-+			stat->DEX += 1;
-+			stat->INT += 3;
-+			stat->CHR -= 1;
++			stat->CON += ModBalance::get("class.Chronomancer.CON", 0);
++			stat->PER += ModBalance::get("class.Chronomancer.PER", 0);
++			stat->MAXHP += ModBalance::get("class.Chronomancer.HP", 0);
++			stat->HP += ModBalance::get("class.Chronomancer.HP", 0);
++			stat->STR += ModBalance::get("class.Chronomancer.STR", 1);
++			stat->DEX += ModBalance::get("class.Chronomancer.DEX", 1);
++			stat->INT += ModBalance::get("class.Chronomancer.INT", 3);
++			stat->CHR += ModBalance::get("class.Chronomancer.CHR", -1);
 +
-+			stat->MAXMP += 10;
-+			stat->MP += 10;
++			stat->MAXMP += ModBalance::get("class.Chronomancer.MP", 10);
++			stat->MP += ModBalance::get("class.Chronomancer.MP", 10);
 +
-+			stat->setProficiency(PRO_POLEARM, 35);
-+			stat->setProficiency(PRO_MYSTICISM, 40);	// Lenteur
-+			stat->setProficiency(PRO_THAUMATURGY, 25);
++			stat->setProficiency(PRO_POLEARM, ModBalance::get("class.Chronomancer.skill_POLEARM", 35));
++			stat->setProficiency(PRO_MYSTICISM, ModBalance::get("class.Chronomancer.skill_MYSTICISM", 40));	// Lenteur
++			stat->setProficiency(PRO_THAUMATURGY, ModBalance::get("class.Chronomancer.skill_THAUMATURGY", 25));
 +		}
 +		else if ( classnum == CLASS_COLOSSUS ) // une statue : enorme, lente, sans esprit
 +		{
-+			stat->STR += 1;
-+			stat->CON += 4;
-+			stat->DEX -= 3;
-+			stat->INT -= 1;
++			stat->PER += ModBalance::get("class.Colossus.PER", 0);
++			stat->CHR += ModBalance::get("class.Colossus.CHR", 0);
++			stat->STR += ModBalance::get("class.Colossus.STR", 1);
++			stat->CON += ModBalance::get("class.Colossus.CON", 4);
++			stat->DEX += ModBalance::get("class.Colossus.DEX", -3);
++			stat->INT += ModBalance::get("class.Colossus.INT", -1);
 +
-+			stat->MAXHP += 25;	// 55 PV
-+			stat->HP += 25;
-+			stat->MAXMP -= 10;	// 20 PM : quatre Formes de pierre
-+			stat->MP -= 10;
++			stat->MAXHP += ModBalance::get("class.Colossus.HP", 25);	// 55 PV
++			stat->HP += ModBalance::get("class.Colossus.HP", 25);
++			stat->MAXMP += ModBalance::get("class.Colossus.MP", -10);	// 20 PM : quatre Formes de pierre
++			stat->MP += ModBalance::get("class.Colossus.MP", -10);
 +
-+			stat->setProficiency(PRO_MACE, 40);
-+			stat->setProficiency(PRO_SHIELD, 40);
-+			stat->setProficiency(PRO_LEADERSHIP, 10);
++			stat->setProficiency(PRO_MACE, ModBalance::get("class.Colossus.skill_MACE", 40));
++			stat->setProficiency(PRO_SHIELD, ModBalance::get("class.Colossus.skill_SHIELD", 40));
++			stat->setProficiency(PRO_LEADERSHIP, ModBalance::get("class.Colossus.skill_LEADERSHIP", 10));
 +		}
 +		else if ( classnum == CLASS_HEXEATER ) // un mage frele et affame
 +		{
-+			stat->STR -= 2;
-+			stat->CON -= 2;
-+			stat->INT += 4;
-+			stat->PER += 1;
++			stat->DEX += ModBalance::get("class.Hexeater.DEX", 0);
++			stat->CHR += ModBalance::get("class.Hexeater.CHR", 0);
++			stat->STR += ModBalance::get("class.Hexeater.STR", -2);
++			stat->CON += ModBalance::get("class.Hexeater.CON", -2);
++			stat->INT += ModBalance::get("class.Hexeater.INT", 4);
++			stat->PER += ModBalance::get("class.Hexeater.PER", 1);
 +
-+			stat->MAXHP -= 5;	// 25 PV
-+			stat->HP -= 5;
-+			stat->MAXMP += 15;	// 45 PM
-+			stat->MP += 15;
++			stat->MAXHP += ModBalance::get("class.Hexeater.HP", -5);	// 25 PV
++			stat->HP += ModBalance::get("class.Hexeater.HP", -5);
++			stat->MAXMP += ModBalance::get("class.Hexeater.MP", 15);	// 45 PM
++			stat->MP += ModBalance::get("class.Hexeater.MP", 15);
 +
-+			stat->setProficiency(PRO_SORCERY, 40);
-+			stat->setProficiency(PRO_MYSTICISM, 20);
-+			stat->setProficiency(PRO_POLEARM, 20);
-+			stat->setProficiency(PRO_APPRAISAL, 20);
++			stat->setProficiency(PRO_SORCERY, ModBalance::get("class.Hexeater.skill_SORCERY", 40));
++			stat->setProficiency(PRO_MYSTICISM, ModBalance::get("class.Hexeater.skill_MYSTICISM", 20));
++			stat->setProficiency(PRO_POLEARM, ModBalance::get("class.Hexeater.skill_POLEARM", 20));
++			stat->setProficiency(PRO_APPRAISAL, ModBalance::get("class.Hexeater.skill_APPRAISAL", 20));
 +		}
 +		else if ( classnum == CLASS_CARDSHARP ) // un joueur : frele, vif, et il plait
 +		{
-+			stat->STR -= 2;
-+			stat->DEX += 1;
-+			stat->CON -= 2;
-+			stat->INT += 2;
-+			stat->PER += 1;
-+			stat->CHR += 2;
 +
-+			stat->MAXHP -= 5;	// 25 PV
-+			stat->HP -= 5;
-+			stat->MAXMP += 10;	// 40 PM
-+			stat->MP += 10;
++			stat->STR += ModBalance::get("class.Gambler.STR", -2);
++			stat->DEX += ModBalance::get("class.Gambler.DEX", 1);
++			stat->CON += ModBalance::get("class.Gambler.CON", -2);
++			stat->INT += ModBalance::get("class.Gambler.INT", 2);
++			stat->PER += ModBalance::get("class.Gambler.PER", 1);
++			stat->CHR += ModBalance::get("class.Gambler.CHR", 2);
 +
-+			stat->setProficiency(PRO_RANGED, 30);
-+			stat->setProficiency(PRO_SORCERY, 40);
-+			stat->setProficiency(PRO_TRADING, 30);
-+			stat->setProficiency(PRO_APPRAISAL, 20);
++			stat->MAXHP += ModBalance::get("class.Gambler.HP", -5);	// 25 PV
++			stat->HP += ModBalance::get("class.Gambler.HP", -5);
++			stat->MAXMP += ModBalance::get("class.Gambler.MP", 10);	// 40 PM
++			stat->MP += ModBalance::get("class.Gambler.MP", 10);
++
++			stat->setProficiency(PRO_RANGED, ModBalance::get("class.Gambler.skill_RANGED", 30));
++			stat->setProficiency(PRO_SORCERY, ModBalance::get("class.Gambler.skill_SORCERY", 40));
++			stat->setProficiency(PRO_TRADING, ModBalance::get("class.Gambler.skill_TRADING", 30));
++			stat->setProficiency(PRO_APPRAISAL, ModBalance::get("class.Gambler.skill_APPRAISAL", 20));
 +		}
 +	}
 +
@@ -9311,7 +9389,7 @@ index 0000000..f994cae
 +	}
 +
 +	// --- les effets sanctifies dans la rangee du jeu, en bas a gauche : icone, et description sous la souris ----
-+	static const int STATUS_BASE = -100; // sous les effets du jeu ; un effet par pouvoir porte
++	static const int STATUS_BASE = ModBalance::get("general.STATUS_BASE", -100); // sous les effets du jeu ; un effet par pouvoir porte
 +	static std::string effectIcon(int effect, bool ready = true) { return std::string("*#images/ui/mod/effet_") + powerInfo(effect).icon + (ready ? ".png" : "_off.png"); }
 +
 +	Uint32 statusTitleColor(int effect, Uint32 normal)
@@ -12216,7 +12294,7 @@ index 0000000..8cf5ec1
 +}
 diff --git a/src/mod_colosse.inl b/src/mod_colosse.inl
 new file mode 100644
-index 0000000..346c445
+index 0000000..93aa343
 --- /dev/null
 +++ b/src/mod_colosse.inl
 @@ -0,0 +1,662 @@
@@ -12232,12 +12310,12 @@ index 0000000..346c445
 +-------------------------------------------------------------------------------*/
 +
 +	// --- reglages -------------------------------------------------------------
-+	static const int STONE_TICKS = 4 * TICKS_PER_SECOND, STONE_COOLDOWN = 15 * TICKS_PER_SECOND, STONE_MENHIR = 3 * TICKS_PER_SECOND;
++	static const int STONE_TICKS = ModBalance::get("colosse.STONE_TICKS", 4) * TICKS_PER_SECOND, STONE_COOLDOWN = ModBalance::get("colosse.STONE_COOLDOWN", 15) * TICKS_PER_SECOND, STONE_MENHIR = 3 * TICKS_PER_SECOND;
 +	static const Uint32 STONE_LEAST = 20;	// en ticks : avant, une deuxieme pression ne compte pas
 +	static const real_t STONE_RISE = 9.0, STONE_BREAK = 13.0;	// en ticks : la pierre monte des pieds a la tete ; ses morceaux quittent l'image
-+	static const real_t TAUNT_RADIUS = 5 * 16.0, BURST_RADIUS = 2.5 * 16.0, GUARD_RADIUS = 4 * 16.0;
-+	static const int BURST_STUN = 50, GUARD_PERCENT = 20;
-+	static const int MONUMENT_STEP = 100, MONUMENT_MOST = 32000;
++	static const real_t TAUNT_RADIUS = ModBalance::get("colosse.TAUNT_RADIUS", 5) * 16.0, BURST_RADIUS = ModBalance::real("colosse.BURST_RADIUS", 2.5) * 16.0, GUARD_RADIUS = ModBalance::get("colosse.GUARD_RADIUS", 4) * 16.0;
++	static const int BURST_STUN = 50, GUARD_PERCENT = ModBalance::get("colosse.GUARD_PERCENT", 20);
++	static const int MONUMENT_STEP = ModBalance::get("colosse.MONUMENT_STEP", 100), MONUMENT_MOST = 32000;
 +	static const real_t GROWTH = 0.003, GROWTH_MOST = 0.15;	// a l'ecran seulement : il grandit avec son Monument
 +
 +	// serveur
@@ -12884,7 +12962,7 @@ index 0000000..346c445
 +	}
 diff --git a/src/mod_fusilier.inl b/src/mod_fusilier.inl
 new file mode 100644
-index 0000000..f6f8d6c
+index 0000000..fddbd21
 --- /dev/null
 +++ b/src/mod_fusilier.inl
 @@ -0,0 +1,2168 @@
@@ -12894,29 +12972,29 @@ index 0000000..f6f8d6c
 +-------------------------------------------------------------------------------*/
 +
 +	// --- reglages -------------------------------------------------------------
-+	static const int RIFLE_DAMAGE_BASE = -10, RIFLE_DAMAGE_STEP = 3, RIFLE_FLOOR = 4;	// degats en plus des le depart, puis par niveau, sans limite
-+	static const int RIFLE_RATE_MAX = 10;	// ni les degats ni le chargeur n'ont de plafond
++	static const int RIFLE_DAMAGE_BASE = ModBalance::get("fusilier.RIFLE_DAMAGE_BASE", -10), RIFLE_DAMAGE_STEP = ModBalance::get("fusilier.RIFLE_DAMAGE_STEP", 3), RIFLE_FLOOR = 4;	// degats en plus des le depart, puis par niveau, sans limite
++	static const int RIFLE_RATE_MAX = ModBalance::get("fusilier.RIFLE_RATE_MAX", 10);	// ni les degats ni le chargeur n'ont de plafond
 +	static const real_t RIFLE_RATE_STEP = 1.0 / 1.0767;	// chaque niveau de cadence : pres de +8 % de tirs ; au dixieme et dernier, 3 % de tirs en moins qu'avec 1,08
 +	static const real_t RIFLE_DELAY = 0.85 / 0.88;	// 12 % de tirs en moins qu'avant
 +	static const real_t GUNNER_AHEAD = 0.90, GUNNER_BACK = 1.05;	// attente entre deux tirs, face a l'arbalete
 +	static const real_t RIFLE_SPEED = 10.0;
 +	static const real_t RANGE_FULL = 5 * 16.0, RANGE_FAR = 15 * 16.0, RANGE_LOSS = 0.25;	// plein degats jusqu'a 5 cases, puis de moins en moins : jamais sous 75 %
-+	static const int RIFLE_REACH_STEPS = 4096;	// portee sans limite : la balle file jusqu'au premier obstacle ; ceci n'est qu'un garde-fou
-+	static const int RIFLE_FLOORS_PER_EFFECT = 5, RIFLE_OFFERS = 3;
++	static const int RIFLE_REACH_STEPS = ModBalance::get("fusilier.RIFLE_REACH_STEPS", 4096);	// portee sans limite : la balle file jusqu'au premier obstacle ; ceci n'est qu'un garde-fou
++	static const int RIFLE_FLOORS_PER_EFFECT = ModBalance::get("fusilier.RIFLE_FLOORS_PER_EFFECT", 5), RIFLE_OFFERS = 3;
 +	static const int RIFLE_SPELL_FLOOR = 10;	// etage ou un sort s'incruste dans le fusil, pour toujours
-+	static const real_t EFFECT_RADIUS = 5 * 16.0, BLAST_RADIUS = 2 * 16.0;
-+	static const int TESLA_PERCENT = 5, RICOCHET_PERCENT = 70, BLAST_PERCENT = 50, SCAVENGE_ROUNDS = 5, FOCUS_STEP = 5, FOCUS_MOST = 20, FIRE_ODDS = 50;
++	static const real_t EFFECT_RADIUS = ModBalance::get("fusilier.EFFECT_RADIUS", 5) * 16.0, BLAST_RADIUS = ModBalance::get("fusilier.BLAST_RADIUS", 2) * 16.0;
++	static const int TESLA_PERCENT = ModBalance::get("fusilier.TESLA_PERCENT", 5), RICOCHET_PERCENT = ModBalance::get("fusilier.RICOCHET_PERCENT", 70), BLAST_PERCENT = ModBalance::get("fusilier.BLAST_PERCENT", 50), SCAVENGE_ROUNDS = 5, FOCUS_STEP = ModBalance::get("fusilier.FOCUS_STEP", 5), FOCUS_MOST = 20, FIRE_ODDS = ModBalance::get("fusilier.FIRE_ODDS", 50);
 +	static const real_t BULLET_GRACE = 2.0;	// un monstre a une boite plus etroite que son corps : une balle qui le frole le touche
-+	static const int LEECH_PERCENT = 10, EXECUTE_PERCENT = 30, CRIT_MORE = 20, STUN_ODDS = 10, STUN_TICKS = TICKS_PER_SECOND;
++	static const int LEECH_PERCENT = ModBalance::get("fusilier.LEECH_PERCENT", 10), EXECUTE_PERCENT = ModBalance::get("fusilier.EXECUTE_PERCENT", 30), CRIT_MORE = ModBalance::get("fusilier.CRIT_MORE", 20), STUN_ODDS = ModBalance::get("fusilier.STUN_ODDS", 10), STUN_TICKS = TICKS_PER_SECOND;
 +	static const real_t HEAD_GRACE = 0.75, GROUND_GRACE = 20.0;	// marge autour d'une tete, et derriere le point vise au sol
 +	static const real_t IMPACT_PUSH = 0.6;
-+	static const Uint32 FROST_FLIGHT = 34;	// ticks avant que la bombe de givre eclate en l'air
-+	static const int MAGAZINE_SIZE = 15, MAGAZINE_STEP = 5, DRUM_SIZE = 8;	// cartouches : au depart, par niveau (sans limite), avec le tambour ; un tir en brule une
-+	static const int RELOAD_TICKS = 70;	// recharge plus vite avec la cadence
++	static const Uint32 FROST_FLIGHT = ModBalance::get("fusilier.FROST_FLIGHT", 34);	// ticks avant que la bombe de givre eclate en l'air
++	static const int MAGAZINE_SIZE = 15, MAGAZINE_STEP = ModBalance::get("fusilier.MAGAZINE_STEP", 5), DRUM_SIZE = 8;	// cartouches : au depart, par niveau (sans limite), avec le tambour ; un tir en brule une
++	static const int RELOAD_TICKS = ModBalance::get("fusilier.RELOAD_TICKS", 70);	// recharge plus vite avec la cadence
 +	static const real_t DRUM_RELOAD = 0.7, RELOAD_OPEN = 0.2, RELOAD_CLOSED = 0.72;	// moment ou le chargeur tombe, puis ou le neuf s'enclenche
-+	static const int FROST_TICKS = 3 * TICKS_PER_SECOND, ACID_TICKS = 5 * TICKS_PER_SECOND;
-+	static const Uint32 WEALTH_ODDS = 10;
-+	static const int BOUNTY_MAX = 4, GOLD_STEP = 1000, GOLD_TENTHS = 3; // 0,3 % de resistance tous les 1000 d'or, sans plafond
++	static const int FROST_TICKS = ModBalance::get("fusilier.FROST_TICKS", 3) * TICKS_PER_SECOND, ACID_TICKS = ModBalance::get("fusilier.ACID_TICKS", 5) * TICKS_PER_SECOND;
++	static const Uint32 WEALTH_ODDS = ModBalance::get("fusilier.WEALTH_ODDS", 10);
++	static const int BOUNTY_MAX = ModBalance::get("fusilier.BOUNTY_MAX", 4), GOLD_STEP = ModBalance::get("fusilier.GOLD_STEP", 1000), GOLD_TENTHS = ModBalance::get("fusilier.GOLD_TENTHS", 3); // 0,3 % de resistance tous les 1000 d'or, sans plafond
 +
 +	// ce que le fusil a appris, dans les deux cases libres de MISC_FLAGS (sauvegardees par le jeu)
 +	struct RifleField { int flag, shift, bits, highShift = 0, highBits = 0; };	// la suite du nombre, s'il deborde de sa premiere place
@@ -13926,7 +14004,7 @@ index 0000000..f6f8d6c
 +	}
 +
 +	static const Uint32 PLASMA_FUSE = 30;	// colle, il explose apres 0.6 s
-+	static const real_t PLASMA_REACH = 1.5 * 16.0;
++	static const real_t PLASMA_REACH = ModBalance::real("fusilier.PLASMA_REACH", 1.5) * 16.0;
 +	static const int PLASMA_SPLASH = 50;	// part des degats pour les voisins
 +
 +	static void plasmaBurst(Entity* bolt, Entity* host, const Entity* struck) // serveur : tout pour celui qui le porte, la moitie pour ses voisins
@@ -14113,7 +14191,7 @@ index 0000000..f6f8d6c
 +	}
 +
 +	// --- portes, coffres et objets : les balles les abiment, et un sort peut faire sauter une serrure (serveur) ----
-+	static const int THING_DAMAGE = 1, HAT_PERCENT = 40, HAT_BLESSING = 5;	// une porte a 15 a 19 points, un coffre une centaine
++	static const int THING_DAMAGE = ModBalance::get("fusilier.THING_DAMAGE", 1), HAT_PERCENT = ModBalance::get("fusilier.HAT_PERCENT", 40), HAT_BLESSING = 5;	// une porte a 15 a 19 points, un coffre une centaine
 +	static int riflePower(int player) { return bulletDamage(player, rifle(player, LEVEL_DAMAGE)); } // celle de l'infobulle du fusil
 +	static int hatPercent(const Item* hat) { return wears(hat, HAT_FELT) ? std::max(0, HAT_PERCENT + HAT_BLESSING * hat->beatitude) : 0; }
 +	static int hatDamage(const Item* hat, int power) { return hatPercent(hat) ? std::max(1, (int)std::lround(std::max((int)RIFLE_FLOOR, power) * hatPercent(hat) / 100.0)) : 0; } // une part de la force de la balle
@@ -14219,7 +14297,7 @@ index 0000000..f6f8d6c
 +	}
 +
 +	// --- sort incruste : choisi au dixieme etage, une fois pour toutes ; ses degats suivent l'INT ------------
-+	static const int PLASMA_BOLTS = 7, PLASMA_EVERY = 4, RAIL_WINDUP = 16, FROST_BURST_TICKS = 5 * TICKS_PER_SECOND;
++	static const int PLASMA_BOLTS = 7, PLASMA_EVERY = 4, RAIL_WINDUP = 16, FROST_BURST_TICKS = ModBalance::get("fusilier.FROST_BURST_TICKS", 5) * TICKS_PER_SECOND;
 +	static const real_t RAIL_WIDTH = 8.0, PLASMA_SPREAD = 0.05;
 +	struct GunSpell { const char *icon, *english, *french, *textEnglish, *textFrench; int bullets, cooldown; };
 +	static const GunSpell& gunSpellInfo(int which)
@@ -15058,7 +15136,7 @@ index 0000000..f6f8d6c
 +	}
 diff --git a/src/mod_legendes.inl b/src/mod_legendes.inl
 new file mode 100644
-index 0000000..035ce38
+index 0000000..ab7032d
 --- /dev/null
 +++ b/src/mod_legendes.inl
 @@ -0,0 +1,260 @@
@@ -15087,8 +15165,8 @@ index 0000000..035ce38
 +			"Bouncing arrow: [Falling Star]",
 +			"Flèche à rebonds : [Étoile filante]" }
 +	};
-+	static const int LEGEND_HEAL = 3, PILLAR_HEAL = 10, STAR_JUMPS = 3, STAR_PERCENT = 5;
-+	static const int WEAKEN_TICKS = 8 * TICKS_PER_SECOND;
++	static const int LEGEND_HEAL = ModBalance::get("legendes.LEGEND_HEAL", 3), PILLAR_HEAL = ModBalance::get("legendes.PILLAR_HEAL", 10), STAR_JUMPS = 3, STAR_PERCENT = ModBalance::get("legendes.STAR_PERCENT", 5);
++	static const int WEAKEN_TICKS = ModBalance::get("legendes.WEAKEN_TICKS", 8) * TICKS_PER_SECOND;
 +	static const Uint8 WEAKEN_STRENGTH = 2; // l'effet du jeu : -30 % d'attaque
 +	static const real_t LEGEND_BLAST = 2 * 16.0, LEGEND_LEAP = 5 * 16.0;
 +
@@ -15324,16 +15402,16 @@ index 0000000..035ce38
 +	}
 diff --git a/src/mod_mangesort.inl b/src/mod_mangesort.inl
 new file mode 100644
-index 0000000..13c54d3
+index 0000000..33e9710
 --- /dev/null
 +++ b/src/mod_mangesort.inl
 @@ -0,0 +1,304 @@
 +	// Hexeater : un seul sort, qui change de forme quand il devore des objets maudits
-+	static const int HEX_BASE = 10, HEX_PER_DAMAGE = 2, HEX_INT_POWER = 4;	// degats de base, points par degat en plus, % par point d'INT
-+	static const int HEX_SIDE = 40, HEX_SPLASH = 50, HEX_DEVOUR = 10, HEX_DEVOUR_MP = 3;	// en % ; la derniere forme acheve sous 10 % des PV
++	static const int HEX_BASE = ModBalance::get("mangesort.HEX_BASE", 10), HEX_PER_DAMAGE = ModBalance::get("mangesort.HEX_PER_DAMAGE", 2), HEX_INT_POWER = ModBalance::get("mangesort.HEX_INT_POWER", 4);	// degats de base, points par degat en plus, % par point d'INT
++	static const int HEX_SIDE = 40, HEX_SPLASH = 50, HEX_DEVOUR = 10, HEX_DEVOUR_MP = ModBalance::get("mangesort.HEX_DEVOUR_MP", 3);	// en % ; la derniere forme acheve sous 10 % des PV
 +	static const int HEX_STEP[HEX_FORMS] = { 0, 9, 22, 42, 75 };	// points devores pour chaque forme
-+	static const int BLIGHT_ODDS = 25, BLIGHT_HOOD = 10, HEX_MOST = 9999;
-+	static const real_t HEX_SPEED = 7.0, HEX_SPREAD = 0.2, HEX_HUNT_RADIUS = 7 * 16.0, HEX_HUNT_CONE = 1.0, HEX_HUNT_TURN = 0.11, HEX_BURST_RADIUS = 1.5 * 16.0;
++	static const int BLIGHT_ODDS = ModBalance::get("mangesort.BLIGHT_ODDS", 25), BLIGHT_HOOD = 10, HEX_MOST = 9999;
++	static const real_t HEX_SPEED = 7.0, HEX_SPREAD = 0.2, HEX_HUNT_RADIUS = ModBalance::get("mangesort.HEX_HUNT_RADIUS", 7) * 16.0, HEX_HUNT_CONE = ModBalance::real("mangesort.HEX_HUNT_CONE", 1.0), HEX_HUNT_TURN = 0.11, HEX_BURST_RADIUS = ModBalance::real("mangesort.HEX_BURST_RADIUS", 1.5) * 16.0;
 +
 +	static int hexPoints(int player) { return playerIs(player, CLASS_HEXEATER) && stats[player] ? std::max(0, (int)stats[player]->MISC_FLAGS[CURSE_FLAG]) : 0; }
 +	static int hexFormAt(int points)
