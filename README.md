@@ -26,7 +26,7 @@ This repository holds the source of the mod. It contains no Barony game assets.
 
 1. Clone [TurningWheel/Barony](https://github.com/TurningWheel/Barony) and check out `be0e3aa`.
 2. Apply the patch: `git apply path/to/jeu.patch`.
-3. Point the build at those sources and at the game's dependencies (see `msvc/CMakeLists.txt`), then run `msvc\build.cmd <game folder> <build folder>`.
+3. Put the Barony sources in `barony-src/` and its dependencies in `deps/`, both next to this repository folder, then run `msvc\build.cmd <game folder> <build folder>`.
 
 The build also needs third-party headers and libraries that are not included here. The paths in `msvc/build.cmd` match one Visual Studio installation and may need changes.
 
