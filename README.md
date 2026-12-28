@@ -7,9 +7,11 @@ Unofficial mod for [Barony](https://store.steampowered.com/app/371970/Barony/) 5
 - Bonus dungeon: the House of Cards
 - Endless mode
 
-**To play:** get it on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3861593525). Player instructions are in [README.txt](README.txt).
+**To play on Steam:** get it on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3861593525).
 
-This repository holds the source of the mod. It contains no Barony game assets.
+**Or download it here:** [Barony-Modded-Expansion.zip](https://github.com/Ven0os/Barony-Modded-Expansion/releases/latest/download/Barony-Modded-Expansion.zip). Extract it, run `Install.bat` and choose your Barony folder. You need your own copy of Barony 5.0.2. Outside Steam (GOG, Epic) it is experimental and has no Steam lobbies.
+
+This repository holds the source of the mod. It contains no Barony game assets; the download includes the modded game files.
 
 ## Layout
 
