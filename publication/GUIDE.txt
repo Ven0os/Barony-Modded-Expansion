@@ -1,0 +1,35 @@
+﻿PUBLIER LE MOD SUR STEAM
+========================
+Tout est prêt. Il reste l'envoi, que seul ton compte Steam peut faire. Compte 10 minutes.
+
+1. COPIER LE DOSSIER DU MOD
+   Copie le dossier « SanctifierThanaturge » dans le dossier « mods » de ton Barony Steam.
+   (Steam > clic droit sur Barony > Gérer > Parcourir les fichiers locaux > mods)
+   Il doit être directement dans « mods », pas dans un sous-dossier.
+
+2. L'ENVOYER DEPUIS LE JEU
+   Lance ton Barony NORMAL depuis Steam, pas la version moddée.
+   Menu principal > PLAY MODDED GAME > New Workshop Mod.
+     Folder to Upload  Choose... > SanctifierThanaturge
+     Title             le contenu de titre.txt
+     Description       le contenu de description_courte.txt (la longue se colle à l'étape 3)
+     Tags              Gameplay, Models, Textures, Misc
+   Puis Submit New Workshop Mod. Attends « Successfully uploaded content! ».
+   Si Steam te demande d'accepter le contrat du Workshop, lis-le et accepte-le :
+   sans cela, la page reste invisible pour les autres.
+
+3. REMPLIR LA PAGE (les noms changent un peu si ton Steam est en français)
+   Open Workshop, puis ta page > Edit title & description, et choisis la langue :
+     English   colle description_EN.txt
+     French    colle titre.txt et description_FR.txt
+   Add/edit images & videos : ajoute les images du dossier « images », dans l'ordre.
+
+4. ESSAYER AVANT D'OUVRIR
+   Laisse la page masquée (Change visibility > Hidden). Abonne-toi à ton propre mod,
+   suis la partie « How to install » de ta page et joue une partie.
+   Tout va bien ? Change visibility > Public.
+
+PLUS TARD, POUR UNE MISE À JOUR
+   Remplace le dossier dans « mods », puis dans le jeu : PLAY MODDED GAME >
+   onglet My Workshop Items > Update Mod. Écris les nouveautés dans « Change Notes » sur la page.
+   Une mise à jour de Barony (après la 5.0.2) demandera de recompiler le mod.

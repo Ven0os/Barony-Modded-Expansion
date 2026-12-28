@@ -1,0 +1,125 @@
+[h1]À LIRE AVANT DE JOUER[/h1]
+[b]S'abonner ne suffit pas, et PLAY MODDED GAME ne donnera pas les classes.[/b]
+Une classe demande un .exe modifié : l'installateur crée une [b]copie moddée séparée[/b] de ton jeu. Ton jeu Steam et tes sauvegardes ne changent pas.
+
+[olist]
+[*]Abonne-toi et attends la fin du téléchargement.
+[*]Dans ta bibliothèque Steam : clic droit sur Barony > Gérer > Parcourir les fichiers locaux. Remonte jusqu'à [i]steamapps[/i], puis ouvre [i]workshop\content\371970\3861593525[/i].
+[*]Double-clique sur [b]Install.bat[/b] et réponds aux questions (environ 1,3 Go).
+[*]Lance le jeu avec le [b]raccourci du bureau[/b] ou le barony.exe du nouveau dossier, [b]pas depuis Steam[/b]. Garde Steam ouvert.
+[/olist]
+
+[b]Mise à jour : relance Install.bat[/b] sur le même dossier, tes sauvegardes moddées sont gardées.
+
+[b]Jouer entre amis (salons Steam en ligne)[/b]
+[list]
+[*]Tout le monde installe cette même version du mod.
+[*]Hôte : [i]Host Online Party[/i], puis donne à tes amis le [b]code du salon[/b] affiché en haut à droite.
+[*]Amis : lancez votre jeu moddé, ouvrez le [i]Lobby Browser[/i] et entrez le code.
+[*]N'utilise [b]pas[/b] le bouton d'invitation Steam : Steam lancerait le jeu sans le mod.
+[*]Garde le salon en [b]Friends Only[/b].
+[/list]
+
+[h1]Huit classes et une race en plus[/h1]
+En solo ou en coop. C'est la version principale : les mises à jour arrivent ici.
+
+[h1]SANCTIFICATEUR (Sanctifier)[/h1]
+[b]40 PV, 30 PM[/b] | +2 FOR, +2 CON, -1 DEX, -1 PER
+[list]
+[*]Toutes les 10 éliminations, clique sur [b]Sanctifier[/b] dans ton sac et choisis un objet. Le premier est gratuit.
+[*][b]Sanctifié :[/b] +1 (jusqu'à +5), +1 dans une stat au hasard et un pouvoir sacré parmi 14. Un objet maudit devient +0.
+[*][b]Giga Sanctifié[/b] (1,5 % de chance, 3 % sur un objet maudit) : +5 sans limite, 3 à 4 points de stats, un bonus en plus, 20 % plus léger, incassable.
+[*][b]Jugement de Pugiliste[/b] (12 PM, 12 s) : poings +15 % de vitesse, +30 % de ta Force en dégâts, +10 % de résistance, 3 % de vol de vie.
+[*]Un coup chargé à fond vous soigne, toi et les alliés proches.
+[/list]
+
+[h1]THANATURGE[/h1]
+[b]30 PV, 40 PM[/b] | +2 INT, +1 DEX, +1 CHR, -1 FOR
+[list]
+[*]Invoque un [b]Gardien[/b] (18 PM), puis un [b]Veilleur[/b] à l'arc dès 9 INT. Ils grandissent avec ton INT.
+[*]Ils vous soignent, toi et tes amis, avec leurs PV. En relever un mort coûte 36 PM.
+[*][b]Flèche de mana[/b] (11 PM, dès le niveau 1) : ton prochain tir à l'arc ou à l'arbalète devient un laser perçant. Les ennemis touchés subissent +25 % de dégâts de sorts pendant 8 s. Dès 8 INT, il casse un mur.
+[*]Les âmes des morts soignent tes serviteurs ou rendent du mana.
+[/list]
+
+[h1]FUSILIER[/h1]
+[b]25 PV, 30 PM[/b] | +4 DEX, +1 PER, -3 CON | [i]Très difficile[/i]
+[list]
+[*]Un seul fusil et un [b]Musketeer's Coat[/b] (3 CA), impossibles à retirer ou à casser. Sinon, seulement chapeau, masque, cape, amulette et anneau.
+[*][b]Musketeer's Hat :[/b] portes, coffres et objets subissent 40 % des dégâts des balles.
+[*]Il démarre en [b]Automate[/b] si tu as Legends & Pariahs, en Humain sinon.
+[*]Tirs instantanés, plus faibles au-delà de 5 cases. 15 cartouches, recharge avec [b]Reload[/b] (R).
+[*][b]À chaque étage :[/b] choisis +4 dégâts (sans limite), +12 % de cadence ou +5 cartouches par chargeur (sans limite).
+[*][b]Tous les 5 étages :[/b] choisis un effet sur 3, parmi 15 : Incendiaire, Tesla, Ricochet, Explosif, Guidé...
+[*][b]Étage 10 :[/b] incruste son seul sort, pour toujours : Rafale de plasma, Railgun ardent ou Bombe de givre. Payé en balles, il suit ton INT.
+[*][b]Breach :[/b] ce sort peut faire sauter une porte verrouillée.
+[*]1 à 4 pièces d'or par ennemi tué, et 1 % de résistance par 1000 or (10 % au plus).
+[/list]
+
+[h1]ASSASSIN[/h1]
+[b]30 PV, 30 PM[/b] | +2 DEX, -1 FOR, -1 CON, -1 CHR
+[list]
+[*]Tenue [b]nocturne[/b] au départ : sa capuche cache ton identité : tes crimes ne te suivent pas.
+[*]Accroupi, la main gauche libre, tu deviens [b]invisible[/b].
+[*][b]Backstab :[/b] un coup critique qui ignore l'armure, +7 % des PV max de la cible dès 10 DEX. Dégâts x2, x3 dès 21 DEX.
+[*][b]Dagues d'ombre :[/b] +30 % de vitesse d'attaque, [b]Plaie profonde[/b] (12 % du coup en 3 s). Fabrique la seconde avec les outils de bricolage pour manier les deux.
+[*][b]Shadow Dash[/b] (5 PM, 4 s) : dès 10 DEX, 3,33 s de coups critiques, et +15 % de vitesse pendant 3 s.
+[/list]
+
+[h1]CHRONOMANCIEN (Chronomancer)[/h1]
+[b]30 PV, 40 PM[/b] | +3 INT, +1 FOR, +1 DEX, -1 CHR
+[list]
+[*][b]L'Écho :[/b] un double répète tes coups de mêlée 1,8 s plus tard, à 40 % des dégâts.
+[*][b]Rembobinage[/b] (12 PM, 20 s) : retour là où tu étais il y a 3 s. Il te rend les PV perdus.
+[/list]
+
+[h1]COLOSSE (Colossus)[/h1]
+[b]55 PV, 20 PM[/b] | +4 CON, +1 FOR, -3 DEX, -1 INT
+[list]
+[*]Un [b]Stone Golem[/b] par défaut ; toute autre race reste possible.
+[*][b]Forme de pierre[/b] (5 PM, 15 s) : statue pendant 4 s. 80 % des dégâts absorbés, feu, poison et saignements stoppés, ennemis à 5 cases provoqués.
+[*][b]Éclatement :[/b] à la fin, ou dès que tu attaques : frappe à 2,5 cases, rend 15 % des dégâts subis, étourdit dès 10 CON.
+[*][b]Réplique :[/b] prochain coup de mêlée : +15 % des dégâts subis en pierre (30 s).
+[*][b]Monument :[/b] tous les 100 dégâts encaissés, des PV max pour toujours (+1, puis +2 dès l'étage 11, +3 dès le 21).
+[*][b]Gardien :[/b] alliés et serviteurs à 4 cases : -20 % de dégâts subis.
+[*][b]Poids :[/b] toute arme de mêlée tenue ajoute 5 % des PV max en dégâts.
+[*]Rien ne te repousse, ton armure ne pèse rien.
+[/list]
+
+[h1]MANGEMALÉFICE (Hexeater)[/h1]
+[b]25 PV, 45 PM[/b] | +4 INT, +1 PER, -2 FOR, -2 CON
+[list]
+[*]Un seul sort (6 PM), qui évolue. [b]Dévore[/b] les objets maudits de ton sac : ils le nourrissent pour de bon.
+[*]Un trait, puis [b]3 gueules[/b], qui [b]traquent[/b], [b]explosent[/b], et enfin [b]dévorent[/b] les ennemis sous 10 % de PV, sauf les boss.
+[*]+1 dégât par 2 Malédictions, sans limite, et +4 % par INT.
+[*][b]Flétrissure :[/b] 25 % de tes victimes lâchent un objet maudit, 35 % avec la capuche.
+[/list]
+
+[h1]GAMBLER[/h1]
+[b]25 PV, 40 PM[/b] | +2 INT, +2 CHR, +1 DEX, +1 PER, -2 FOR, -2 CON | [i]La plus complexe[/i]
+[list]
+[*]Trouve une carte à chaque étage. Son [b]Deck of Cards[/b] ouvre la [b]table de cartes[/b] : pose jusqu'à 4 cartes sur chaque sort.
+[*][b]La main de poker change le sort :[/b] Pair (brûle), Two Pair (rebondit), Straight (aucun temps d'incantation), Flush (aucun PM), Three of a Kind (explose), et leurs mélanges. Une [b]Royal Flush[/b] fait tout pour un seul lancer, puis devient 4 nouvelles cartes.
+[*][b]Pioche[/b] avec la touche Reload (R), comme au blackjack : jusqu'à 21, tes cartes renforcent attaques et sorts pendant 20 s.
+[*][b]House of Cards :[/b] aux étages 5, 10, 15, 25 et 30, la bonne main ouvre un donjon bonus. Bats le [b]Croupier[/b] et choisis un [b]Trump[/b], carte permanente qui améliore tous tes sorts.
+[/list]
+
+[h1]NOUVELLE RACE : STONE GOLEM[/h1]
+Jouable avec toutes les classes, sans DLC | +2 CON, +4 PV, -3 DEX, -1 CHR, -5 PM
+[list]
+[*][b]Pousse les rochers[/b] à mains nues.
+[*][b]Ne mange que des cailloux :[/b] [i]Consume[/i] sur un Rock dans le sac. Il nourrit et rend 3 % des PV max. 5 au départ.
+[*]Insensible au poison et aux saignements. Golems de cristal et élémentaires de terre le laissent en paix.
+[*][b]Porte n'importe quel poids.[/b] Chaque niveau : toujours de la CON, rarement de la DEX.
+[/list]
+
+[h1]À SAVOIR[/h1]
+[list]
+[*]Prévu pour Barony [b]5.0.2[/b] sous Windows. Finis d'abord tes parties commencées avec une ancienne version du mod.
+[*]Succès, statistiques et classements Steam sont désactivés avec ce mod.
+[*]Incompatible avec S.A.M. et les mods qui changent le .exe ou les .json.
+[*]Le mod est en anglais, comme le jeu.
+[*]Pour installer à la main, lis README.txt. Pour désinstaller, supprime la copie.
+[/list]
+
+Mod non officiel, sans lien avec Turning Wheel LLC. Barony est un jeu de Turning Wheel LLC. Le .exe modifié est compilé depuis son code source ouvert (licence BSD 2-Clause, incluse).

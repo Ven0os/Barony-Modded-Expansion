@@ -1,0 +1,18 @@
+The mod is now called Barony Modded Expansion (it was MO: Classes).
+
+The House of Cards, now open to every class
+- The card door no longer needs a Gambler or a poker hand. On each floor, it has a 2.5% chance to appear, 5% with a Gambler in the party.
+- It doesn't cost you a floor: enter on floor 23 and you stay on floor 23, leave and you reach floor 24.
+- New vaults with chests: beat the card soldiers and the Dealer to open them.
+- The Dealer is harder on deeper floors: more HP and more damage. New attacks too.
+- Once he is beaten, a Croupier sells the Gambler's equipment, rare jewelry, potions, scrolls, arrows, food and a spellbook, at a high price.
+- New gates, blocks and marble floor.
+
+New items, for every class
+- Ring of Gambling: +3 INT, and the enemies you kill have a chance to drop double gold. It grows with your Perception.
+- Amulet of Cards: every critical hit draws a card that changes its damage, from -50% to +50%. A blessed one also gives Intelligence or Dexterity.
+
+Gambler
+- 8 new poker hands, 17 in all: Rainbow, Black Hand, Red Hand, Skip Straight, Twenty-One, Blaze, Round the Corner and Dead Man's Hand. Each one has its own effect.
+
+Already installed? Run Install.bat again with the same folder. Your modded saves are kept. In co-op, everyone needs this same version.

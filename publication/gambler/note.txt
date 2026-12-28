@@ -1,0 +1,12 @@
+New class: Gambler
+- Finds a card on every floor and lays poker hands on his spells. Each hand gives the spell a real effect: it burns, bounces, explodes, has no casting time or costs no MP.
+- A Royal Flush has every effect for one cast, then becomes 4 new cards.
+- Draws cards as in blackjack to boost attacks and spells. Above 21, he goes Bust.
+- Four card spells: Card Throw, Card Fan, Marked Card and Showdown.
+- His own equipment: Fan Bow, High Roller's Hat, Croupier's Vest, Quick Sleeves and Cloak of Cards.
+
+New bonus dungeon: the House of Cards
+- With a Gambler in the party, a card door appears on floors 5, 10, 15, 25 and 30. It opens to the right poker hand.
+- Its boss, the Dealer, gives the Gambler a permanent card of his choice among three.
+
+Already installed? Run Install.bat again with the same folder. Your modded saves are kept. In co-op, everyone needs this same version.

@@ -1,0 +1,11 @@
+[h1]REQUIRED - READ BEFORE PLAYING[/h1]
+[b]Subscribing is not enough, and PLAY MODDED GAME will not give you the classes.[/b]
+New classes cannot be added by an ordinary Barony mod: they need a modified .exe. This item ships it with an installer that makes a [b]separate modded copy[/b] of your own game. Your Steam game and saves are not changed.
+
+[olist]
+[*]Subscribe and wait for the download to finish.
+[*]In your Steam library: right-click Barony > Manage > Browse local files. Go up to [i]steamapps[/i], then open [i]workshop\content\371970\3861593525[/i].
+[*]Double-click [b]Install.bat[/b] and follow the questions (about 1.3 GB of free space).
+[*]Start the game with the [b]desktop shortcut[/b] or the barony.exe of the new folder, [b]not from Steam[/b].
+[/olist]
+

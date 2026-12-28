@@ -1,0 +1,1 @@
+Barony Modded Expansion, for Barony 5.0.2: new classes, the Stone Golem race and the House of Cards, a bonus dungeon with its own boss, merchant and loot. Do NOT load it in the in-game Mods menu: it has its own .exe. Run Install.bat, see the Workshop page.

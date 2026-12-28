@@ -1,0 +1,106 @@
+[h1]BARONY MODDED EXPANSION[/h1]
+New classes, a new race and a bonus dungeon with its own boss, for solo and co-op. Everything is drawn, written and balanced to feel like part of Barony. [i]Formerly "MO: Classes".[/i]
+
+[h1]REQUIRED - READ BEFORE PLAYING[/h1]
+[b]Subscribing is not enough, and PLAY MODDED GAME will not work.[/b]
+This mod needs a modified .exe, so it installs a [b]separate modded copy[/b] of your own game. Your Steam game and saves are not changed.
+
+[olist]
+[*]Subscribe and wait for the download to finish.
+[*]In your Steam library: right-click Barony > Manage > Browse local files. Go up to [i]steamapps[/i], then open [i]workshop\content\371970\3861593525[/i].
+[*]Double-click [b]Install.bat[/b] and follow the questions (about 1.3 GB of free space).
+[*]Start the game with the [b]desktop shortcut[/b] or the barony.exe of the new folder, [b]not from Steam[/b]. Keep Steam running.
+[/olist]
+
+[b]Updating? Run Install.bat again[/b] with the same folder. Your modded saves are kept.
+
+[b]Playing with friends (online Steam lobbies)[/b]
+[list]
+[*]Everyone installs this same version of the mod.
+[*]Host: [i]Host Online Party[/i], then give your friends the [b]room code[/b] shown at the top right.
+[*]Friends: start their modded game, open the [i]Lobby Browser[/i] and enter the code.
+[*]Do [b]not[/b] use the Steam invite button: Steam would start the game without the mod.
+[*]Keep the lobby on [b]Friends Only[/b].
+[/list]
+
+[h1]THE CLASSES[/h1]
+[i]Every number is on the class sheets, in the pictures above.[/i]
+
+[b]SANCTIFIER[/b] - Fights bare-handed and turns loot into gold
+[list]
+[*]Every 10 kills, [b]Sanctify[/b] an item: +1, a stat and one holy power out of 14. With luck it becomes [b]Giga Sanctified[/b]: +5 with no limit.
+[*]Charged punches heal you and your allies. [b]Pugilist's Judgement[/b] sets your fists ablaze.
+[/list]
+
+[b]THANATURGE[/b] - Archer and summoner
+[list]
+[*]A [b]Guardian[/b] and a [b]Watcher[/b] grow with your INT and heal the party with their own HP.
+[*][b]Mana Arrow[/b] turns your next shot into a laser that pierces enemies.
+[/list]
+
+[b]GUNSLINGER[/b] - One rifle for the whole run, [i]very hard[/i]
+[list]
+[*]An upgrade on every floor, an effect every 5 floors among 15 (Tesla, Ricochet, Homing...) and a spell embedded for good on floor 10.
+[*]15 rounds per magazine, reloaded only with the [b]Reload[/b] key (R).
+[/list]
+
+[b]ASSASSIN[/b] - Vanishes, then strikes from behind
+[list]
+[*]Sneak with your left hand free to turn invisible. [b]Backstab[/b] is a critical hit that ignores armor.
+[*][b]Shadow Dash[/b], and two [b]Shadow Daggers[/b] that open Deep Wounds.
+[/list]
+
+[b]CHRONOMANCER[/b] - Hits twice, rewinds time
+[list]
+[*][b]The Echo[/b] repeats your melee blows 1.8 s later.
+[*][b]Rewind[/b] takes you back to where you stood 3 s ago and restores the HP lost since then.
+[/list]
+
+[b]COLOSSUS[/b] - A living statue that shields the party
+[list]
+[*][b]Stone Form[/b] absorbs 80% of the damage and taunts enemies, then [b]Shatters[/b].
+[*]Every 100 damage endured gives Max HP for good, and your body grows.
+[/list]
+
+[b]HEXEATER[/b] - A mage who eats cursed items
+[list]
+[*]One spell with five forms. [b]Devour[/b] cursed items from your bag to feed it, with no limit.
+[*][b]Blight:[/b] the foes you kill can drop cursed items.
+[/list]
+
+[b]GAMBLER[/b] - Plays poker with spells, [i]the most complex[/i]
+[list]
+[*]Finds a card on every floor. On the [b]Card Table[/b], lay up to 4 cards on each spell.
+[*][b]17 hands, each with its own effect:[/b] burn, bounce, explode, blind, frighten, cast twice, cost no MP... A [b]Royal Flush[/b] does it all, once.
+[*][b]Draw[/b] with the Reload key (R), as in blackjack: up to 21, your cards boost attacks and spells. Above 21, you go Bust.
+[/list]
+
+[h1]BONUS DUNGEON: THE HOUSE OF CARDS[/h1]
+[b]Open to every class.[/b] On each floor, a card door has a 2.5% chance to appear, 5% with a Gambler in the party. A sound of shuffled cards tells you it is there.
+[list]
+[*]It doesn't cost you a floor: enter on floor 23 and you are still on floor 23. Leaving takes you to floor 24.
+[*]Four rooms kept by card soldiers, and vaults full of chests: beat the soldiers to open them.
+[*][b]The Dealer[/b], a hard boss in several phases. The deeper the floor, the more HP and damage he has.
+[*]Once he is beaten, a [b]Croupier[/b] sells the Gambler's equipment, rare jewelry, potions, scrolls and more. It is expensive.
+[*]Each Gambler also picks a [b]Trump[/b], a permanent card that improves all his spells.
+[/list]
+[b]Any class can wear what you find there:[/b]
+[list]
+[*][b]Ring of Gambling:[/b] +3 INT. Enemies you kill have a chance to drop double gold. It grows with your Perception.
+[*][b]Amulet of Cards:[/b] every critical hit draws a card that changes its damage, from -50% to +50%. A blessed one also gives Intelligence or Dexterity.
+[*]The whole Gambler set, often blessed.
+[/list]
+
+[h1]NEW RACE: STONE GOLEM[/h1]
+Playable with every class, no DLC needed. Pushes boulders with its bare hands, carries any weight, ignores poison and bleeding, and [b]only eats Rocks[/b].
+
+[h1]GOOD TO KNOW[/h1]
+[list]
+[*]Made for Barony [b]5.0.2[/b] on Windows.
+[*]Steam achievements, statistics and leaderboards are turned off with this mod.
+[*]Maps, textures, sounds and music from other mods work: load them from [b]Mod Menu[/b].
+[*]Not compatible with mods that replace the .exe or .json files.
+[*]All the details, and how to install by hand: README.txt. To uninstall, delete the copy.
+[/list]
+
+Unofficial mod, not affiliated with Turning Wheel LLC, who made Barony. The modified .exe is built from its open source code (BSD 2-Clause License, included).

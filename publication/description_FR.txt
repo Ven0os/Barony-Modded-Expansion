@@ -1,0 +1,106 @@
+[h1]BARONY MODDED EXPANSION[/h1]
+De nouvelles classes, une nouvelle race et un donjon bonus avec son boss, en solo ou en coop. Tout est dessiné, écrit et équilibré pour se fondre dans Barony. [i]Anciennement « MO: Classes ». Le mod est en anglais, comme le jeu.[/i]
+
+[h1]À LIRE AVANT DE JOUER[/h1]
+[b]S'abonner ne suffit pas, et PLAY MODDED GAME ne marchera pas.[/b]
+Ce mod demande un .exe modifié : il installe une [b]copie moddée séparée[/b] de ton jeu. Ton jeu Steam et tes sauvegardes ne changent pas.
+
+[olist]
+[*]Abonne-toi et attends la fin du téléchargement.
+[*]Dans ta bibliothèque Steam : clic droit sur Barony > Gérer > Parcourir les fichiers locaux. Remonte jusqu'à [i]steamapps[/i], puis ouvre [i]workshop\content\371970\3861593525[/i].
+[*]Double-clique sur [b]Install.bat[/b] et réponds aux questions (environ 1,3 Go).
+[*]Lance le jeu avec le [b]raccourci du bureau[/b] ou le barony.exe du nouveau dossier, [b]pas depuis Steam[/b]. Garde Steam ouvert.
+[/olist]
+
+[b]Mise à jour : relance Install.bat[/b] sur le même dossier, tes sauvegardes moddées sont gardées.
+
+[b]Jouer entre amis (salons Steam en ligne)[/b]
+[list]
+[*]Tout le monde installe cette même version du mod.
+[*]Hôte : [i]Host Online Party[/i], puis donne à tes amis le [b]code du salon[/b] affiché en haut à droite.
+[*]Amis : lancez votre jeu moddé, ouvrez le [i]Lobby Browser[/i] et entrez le code.
+[*]N'utilise [b]pas[/b] le bouton d'invitation Steam : Steam lancerait le jeu sans le mod.
+[*]Garde le salon en [b]Friends Only[/b].
+[/list]
+
+[h1]LES CLASSES[/h1]
+[i]Tous les chiffres sont sur les fiches, dans les images plus haut.[/i]
+
+[b]SANCTIFIER[/b] - Se bat à mains nues et change le butin en or
+[list]
+[*]Toutes les 10 éliminations, [b]sanctifie[/b] un objet : +1, une stat et un pouvoir sacré parmi 14. Avec de la chance, il devient [b]Giga Sanctified[/b] : +5 sans limite.
+[*]Les coups de poing chargés te soignent, toi et tes alliés. [b]Pugilist's Judgement[/b] enflamme tes poings.
+[/list]
+
+[b]THANATURGE[/b] - Archer et invocateur
+[list]
+[*]Un [b]Guardian[/b] et un [b]Watcher[/b] grandissent avec ton INT et soignent le groupe avec leurs propres PV.
+[*][b]Mana Arrow[/b] change ton prochain tir en laser qui transperce les ennemis.
+[/list]
+
+[b]GUNSLINGER[/b] - Un seul fusil pour toute la partie, [i]très difficile[/i]
+[list]
+[*]Une amélioration par étage, un effet tous les 5 étages parmi 15 (Tesla, Ricochet, Homing...) et un sort intégré pour de bon à l'étage 10.
+[*]15 balles par chargeur, rechargé seulement avec la touche [b]Reload[/b] (R).
+[/list]
+
+[b]ASSASSIN[/b] - Disparaît, puis frappe dans le dos
+[list]
+[*]Accroupis-toi la main gauche libre pour devenir invisible. [b]Backstab[/b] est un coup critique qui ignore l'armure.
+[*][b]Shadow Dash[/b], et deux [b]Shadow Daggers[/b] qui ouvrent des plaies profondes.
+[/list]
+
+[b]CHRONOMANCER[/b] - Frappe deux fois, remonte le temps
+[list]
+[*][b]The Echo[/b] répète tes coups de mêlée 1,8 s plus tard.
+[*][b]Rewind[/b] te ramène où tu étais il y a 3 s et rend les PV perdus depuis.
+[/list]
+
+[b]COLOSSUS[/b] - Une statue vivante qui protège le groupe
+[list]
+[*][b]Stone Form[/b] absorbe 80 % des dégâts et attire les ennemis, puis la pierre [b]éclate[/b].
+[*]Tous les 100 dégâts encaissés, tu gagnes des PV max pour de bon et ton corps grandit.
+[/list]
+
+[b]HEXEATER[/b] - Un mage qui mange les objets maudits
+[list]
+[*]Un seul sort, cinq formes. [b]Dévore[/b] les objets maudits de ton sac pour le nourrir, sans limite.
+[*][b]Blight :[/b] tes victimes peuvent lâcher des objets maudits.
+[/list]
+
+[b]GAMBLER[/b] - Joue au poker avec ses sorts, [i]la plus complexe[/i]
+[list]
+[*]Trouve une carte à chaque étage. Sur la [b]Card Table[/b], pose jusqu'à 4 cartes sur chaque sort.
+[*][b]17 mains, chacune avec son effet :[/b] brûler, rebondir, exploser, aveugler, effrayer, lancer deux fois, ne rien coûter... Une [b]quinte royale[/b] fait tout, une fois.
+[*][b]Pioche[/b] avec la touche Reload (R), comme au blackjack : jusqu'à 21, tes cartes renforcent attaques et sorts. Au-dessus de 21, tout est perdu.
+[/list]
+
+[h1]DONJON BONUS : THE HOUSE OF CARDS[/h1]
+[b]Ouvert à toutes les classes.[/b] À chaque étage, une carte-porte a 2,5 % de chance d'apparaître, 5 % avec un Gambler dans le groupe. Un bruit de cartes mélangées te prévient.
+[list]
+[*]Il ne coûte pas d'étage : entre à l'étage 23, tu restes à l'étage 23. En sortir te mène au 24.
+[*]Quatre salles gardées par des soldats-cartes, et des chambres fortes pleines de coffres : bats les soldats pour les ouvrir.
+[*][b]The Dealer[/b], un boss difficile en plusieurs phases. Plus l'étage est profond, plus il a de PV et de dégâts.
+[*]Une fois battu, un [b]croupier[/b] vend l'équipement du Gambler, des bijoux rares, des potions, des parchemins et plus. C'est cher.
+[*]Chaque Gambler choisit aussi un [b]atout[/b], une carte permanente qui améliore tous ses sorts.
+[/list]
+[b]Toutes les classes peuvent porter ce qu'on y trouve :[/b]
+[list]
+[*][b]Ring of Gambling :[/b] +3 INT. Les ennemis que tu tues ont une chance de lâcher le double d'or. Elle monte avec ta Perception.
+[*][b]Amulet of Cards :[/b] chaque coup critique tire une carte qui change ses dégâts, de -50 % à +50 %. Bénie, elle donne aussi de l'INT ou de la DEX.
+[*]Toute la tenue du Gambler, souvent bénie.
+[/list]
+
+[h1]NOUVELLE RACE : STONE GOLEM[/h1]
+Jouable avec toutes les classes, sans DLC. Pousse les rochers à mains nues, porte n'importe quel poids, ignore poison et saignement, et [b]ne mange que des pierres[/b].
+
+[h1]À SAVOIR[/h1]
+[list]
+[*]Prévu pour Barony [b]5.0.2[/b] sous Windows.
+[*]Succès, statistiques et classements Steam sont désactivés avec ce mod.
+[*]Les cartes, textures, sons et musiques d'autres mods marchent : charge-les depuis [b]Mod Menu[/b].
+[*]Incompatible avec les mods qui changent le .exe ou les .json.
+[*]Tous les détails, et l'installation à la main : README.txt. Pour désinstaller, supprime la copie.
+[/list]
+
+Mod non officiel, sans lien avec Turning Wheel LLC, qui a créé Barony. Le .exe modifié est compilé depuis son code source ouvert (licence BSD 2-Clause, incluse).

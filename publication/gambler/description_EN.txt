@@ -1,0 +1,125 @@
+[h1]REQUIRED - READ BEFORE PLAYING[/h1]
+[b]Subscribing is not enough, and PLAY MODDED GAME will not work.[/b]
+New classes need a modified .exe, so this item installs a [b]separate modded copy[/b] of your own game. Your Steam game and saves are not changed.
+
+[olist]
+[*]Subscribe and wait for the download to finish.
+[*]In your Steam library: right-click Barony > Manage > Browse local files. Go up to [i]steamapps[/i], then open [i]workshop\content\371970\3861593525[/i].
+[*]Double-click [b]Install.bat[/b] and follow the questions (about 1.3 GB of free space).
+[*]Start the game with the [b]desktop shortcut[/b] or the barony.exe of the new folder, [b]not from Steam[/b]. Keep Steam running.
+[/olist]
+
+[b]Already installed an older version? Run Install.bat again[/b] with the same folder. Your modded saves are kept.
+
+[b]Playing with friends (online Steam lobbies)[/b]
+[list]
+[*]Everyone installs this same version of the mod.
+[*]Host: [i]Host Online Party[/i], then give your friends the [b]room code[/b] shown at the top right.
+[*]Friends: start their modded game, open the [i]Lobby Browser[/i] and enter the code.
+[*]Do [b]not[/b] use the Steam invite button: Steam would start the game without the mod.
+[*]Keep the lobby on [b]Friends Only[/b].
+[/list]
+
+[h1]Eight new classes and a new race[/h1]
+Solo or co-op. This is the main version: all updates come here.
+
+[h1]SANCTIFIER[/h1]
+[b]40 HP, 30 MP[/b] | +2 STR, +2 CON, -1 DEX, -1 PER
+[list]
+[*]Every 10 kills, press [b]Sanctify[/b] in your bag and pick any item. The first one is free.
+[*][b]Sanctified:[/b] +1 (up to +5), +1 to a random stat and one holy power out of 14. A cursed item becomes +0.
+[*][b]Giga Sanctified[/b] (1.5% chance, 3% on a cursed item): +5 with no limit, 3 to 4 stat points, one more perk, 20% lighter, unbreakable.
+[*][b]Pugilist's Judgement[/b] (12 MP, 12 s): fists +15% attack speed, +30% of your Strength as damage, +10% damage resistance, 3% lifesteal.
+[*]Fully charged punches heal you, and nearby allies by half.
+[/list]
+
+[h1]THANATURGE[/h1]
+[b]30 HP, 40 MP[/b] | +2 INT, +1 DEX, +1 CHR, -1 STR
+[list]
+[*]Summons a [b]Guardian[/b] (18 MP), then a [b]Watcher[/b] with a bow from 9 INT. They grow with your INT.
+[*]They heal you and your friends with their own HP. Raising a dead one costs 36 MP.
+[*][b]Mana Arrow[/b], a spell known from level 1 (11 MP): your next bow or crossbow shot becomes a blue laser that pierces enemies, who take 25% more spell damage for 8 s. +5% damage per INT (75% at most). From 8 INT it breaks one wall in its path.
+[*]Souls of the dead heal your servants or give mana.
+[/list]
+
+[h1]GUNSLINGER[/h1]
+[b]25 HP, 30 MP[/b] | +4 DEX, +1 PER, -3 CON | [i]Very hard[/i]
+[list]
+[*]One rifle that can't be removed or broken, and a riveted [b]Musketeer's Coat[/b] (3 AC). No other armor, only a hat, mask, cloak, amulet and ring.
+[*][b]Musketeer's Hat:[/b] doors, chests and objects take 40% of your bullet damage.
+[*]No spells but the one in its rifle. Starts as an [b]Automaton[/b] if you own Legends & Pariahs.
+[*]Shots hit instantly, weaker beyond 5 tiles. 15 rounds per magazine, reloaded only with the [b]Reload[/b] key (R).
+[*][b]Every floor:[/b] pick +4 damage (no limit), +12% fire rate or +5 rounds per magazine (no limit).
+[*][b]Every 5 floors:[/b] pick one effect out of 3, among 15: Incendiary, Tesla, Ricochet, Explosive, Homing...
+[*][b]Floor 10:[/b] embed one spell for good: Plasma Burst, Scorching Railgun or Frost Bomb. They cost bullets and scale with INT.
+[*][b]Breach:[/b] that spell can blow up a locked door.
+[*]1 to 4 gold per kill, and 1% damage resistance per 1000 gold (10% at most).
+[/list]
+
+[h1]ASSASSIN[/h1]
+[b]30 HP, 30 MP[/b] | +2 DEX, -1 STR, -1 CON, -1 CHR
+[list]
+[*]Starts in the all-black [b]Nightfall[/b] set. Its hood hides your identity, so your crimes don't follow you.
+[*]Sneak with your left hand free to turn [b]invisible[/b].
+[*][b]Backstab:[/b] a critical hit that ignores armor, +7% of the target's max HP from 10 DEX. x2 damage, x3 from 21 DEX. 6 s cooldown, reset on kill.
+[*][b]Shadow Daggers:[/b] +30% attack speed, [b]Deep Wound[/b] (12% of the hit over 3 s). Craft a second one with the tinkering kit to wield both.
+[*][b]Shadow Dash[/b] (5 MP, 4 s): from 10 DEX, 3.33 s of critical hits, and +15% speed for 3 s.
+[/list]
+
+[h1]CHRONOMANCER[/h1]
+[b]30 HP, 40 MP[/b] | +3 INT, +1 STR, +1 DEX, -1 CHR
+[list]
+[*][b]The Echo:[/b] a double repeats your melee blows 1.8 s later, at 40% damage, on enemies, chests and doors. Its kills give 3 MP.
+[*][b]Rewind[/b] (12 MP, 20 s): back to where you stood 3 s ago. Restores the HP lost since then, up to 40% of your max HP, and the Echo hits at 100% for 5 s.
+[/list]
+
+[h1]COLOSSUS[/h1]
+[b]55 HP, 20 MP[/b] | +4 CON, +1 STR, -3 DEX, -1 INT
+[list]
+[*]A [b]Stone Golem[/b] by default. You can pick any other race.
+[*][b]Stone Form[/b] (5 MP, 15 s): you turn to stone for 4 s. 80% of the damage is absorbed, fire, poison and bleeding stop, and enemies within 5 tiles are taunted.
+[*][b]Shatter:[/b] the stone bursts when it ends, or as soon as you attack or cast again. It hits enemies within 2.5 tiles and heals you for 15% of the damage taken as stone. From 10 CON it also stuns.
+[*][b]Aftershock:[/b] your next melee hit deals 15% of the damage taken as stone on top (30 s).
+[*][b]Monument:[/b] every 100 damage endured gives Max HP for good (+1, then +2 from floor 11 and +3 from floor 21), and your body grows.
+[*][b]Guardian:[/b] allies and servants within 4 tiles take 20% less damage.
+[*]Nothing knocks you back, and the armor you wear weighs nothing.
+[*][b]Heft:[/b] any melee weapon you hold adds 5% of your Max HP as damage.
+[/list]
+
+[h1]HEXEATER[/h1]
+[b]25 HP, 45 MP[/b] | +4 INT, +1 PER, -2 STR, -2 CON
+[list]
+[*]One spell (6 MP) that evolves. [b]Devour[/b] cursed items from your bag: they are destroyed and feed it for good.
+[*]Hex Bolt, then [b]Hex Fork[/b] (3 maws), [b]Hex Hunt[/b] (they chase foes), [b]Hex Burst[/b] (explodes) and [b]Hex Maw[/b] (devours foes below 10% HP, except bosses).
+[*]+1 damage per 2 Curses devoured, no limit, and +4% per INT.
+[*][b]Blight:[/b] 25% of the foes you kill drop a cursed item, 35% with the hood.
+[/list]
+
+[h1]GAMBLER[/h1]
+[b]25 HP, 40 MP[/b] | +2 INT, +2 CHR, +1 DEX, +1 PER, -2 STR, -2 CON | [i]The most complex[/i]
+[list]
+[*]Finds a card on every floor. Your [b]Deck of Cards[/b] opens the [b]Card Table[/b]: lay up to 4 cards on each spell.
+[*][b]Poker hands change the spell:[/b] Pair (burns), Two Pair (bounces), Straight (no casting time), Flush (no MP cost), Three of a Kind (explodes), then mixes of them. A [b]Royal Flush[/b] does it all for one cast, then becomes 4 new cards.
+[*][b]Draw[/b] with the Reload key (R), as in blackjack: up to 21, your cards boost attacks and spells for 20 s. Above 21, you go Bust.
+[*][b]House of Cards:[/b] on floors 5, 10, 15, 25 and 30, the right hand opens a door to a bonus dungeon. Beat the [b]Dealer[/b] to pick a [b]Trump[/b], a permanent card that improves all your spells.
+[/list]
+
+[h1]NEW RACE: STONE GOLEM[/h1]
+Playable with every class, no DLC needed | +2 CON, +4 HP, -3 DEX, -1 CHR, -5 MP
+[list]
+[*][b]Pushes boulders[/b] with its bare hands.
+[*][b]Only eats Rocks:[/b] choose Consume on a Rock in your bag. It feeds you and heals 3% of your Max HP. You start with 5.
+[*]Immune to poison and bleeding. Crystal Golems and Earth Elementals ignore you.
+[*][b]Carries any weight.[/b] Each level: always CON, rarely DEX.
+[/list]
+
+[h1]GOOD TO KNOW[/h1]
+[list]
+[*]Made for Barony [b]5.0.2[/b] on Windows.
+[*]Steam achievements, statistics and leaderboards are turned off with this mod.
+[*]Maps, textures, sounds and music from other mods work: load them from [b]Mod Menu[/b].
+[*]Not compatible with mods that replace the .exe or .json files.
+[*]To install by hand, see README.txt. To uninstall, delete the copy.
+[/list]
+
+Unofficial mod, not affiliated with Turning Wheel LLC, who made Barony. The modified .exe is built from its open source code (BSD 2-Clause License, included).
