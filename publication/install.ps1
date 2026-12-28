@@ -15,7 +15,7 @@ function Test-Game([string]$dir) { $dir -and (Test-Path -LiteralPath "$dir\baron
 $marker = "sanctifier_thanaturge.txt"
 $files = Join-Path $PSScriptRoot "files"
 Write-Host "Barony Modded Expansion - Barony 5.0.2" -ForegroundColor Yellow
-if (-not (Test-Path -LiteralPath "$files\barony.exe")) { Stop-Here ("The mod's files are missing. Verify the download in Steam, then try again.") }
+if (-not (Test-Path -LiteralPath "$files\barony.exe")) { Stop-Here ("The mod's files are missing. Extract the whole zip, then run Install.bat again.") }
 
 # 1. find the game
 if (-not $Game) {
@@ -34,7 +34,16 @@ if (-not $Game) {
     }
   }
   $Game = $places | Where-Object { Test-Game $_ } | Select-Object -First 1
-  if (-not $Game -and -not $Yes) { $Game = (Read-Host ("Barony was not found. Type the path of its folder")).Trim('" ') }
+  # the player always confirms the folder in a window; the one found is already selected
+  if (-not $Yes) {
+    Add-Type -AssemblyName System.Windows.Forms
+    $box = New-Object System.Windows.Forms.FolderBrowserDialog
+    $box.Description = "Choose your Barony folder (the one that holds barony.exe), then click OK"
+    $box.ShowNewFolderButton = $false
+    if ($Game) { $box.SelectedPath = (Get-Item -LiteralPath $Game).FullName }
+    if ($box.ShowDialog() -ne "OK") { Stop-Here ("Nothing was installed.") }
+    $Game = $box.SelectedPath
+  }
 }
 if (-not (Test-Game $Game)) { Stop-Here ("Barony was not found in this folder: $Game") }
 $Game = (Get-Item -LiteralPath $Game).FullName.TrimEnd("\")
