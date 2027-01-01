@@ -1,18 +1,58 @@
-The mod is now called Barony Modded Expansion (it was MO: Classes).
+New class: Humanoid Slime
+[list]
+[*]Playable as a Slime. It wears an armor that cannot be removed, only accessories.
+[*]Predation: devour an enemy below 5% HP. A red frame on its health bar shows when you can.
+[*]Metamorphosis: take the shape, stats and spells of a creature you devoured. The more of them you eat, the stronger the shape.
+[*]Its own outfit, 8 hairstyles and a female model.
+[/list]
 
-The House of Cards, now open to every class
-- The card door no longer needs a Gambler or a poker hand. On each floor, it has a 2.5% chance to appear, 5% with a Gambler in the party.
-- It doesn't cost you a floor: enter on floor 23 and you stay on floor 23, leave and you reach floor 24.
-- New vaults with chests: beat the card soldiers and the Dealer to open them.
-- The Dealer is harder on deeper floors: more HP and more damage. New attacks too.
-- Once he is beaten, a Croupier sells the Gambler's equipment, rare jewelry, potions, scrolls, arrows, food and a spellbook, at a high price.
-- New gates, blocks and marble floor.
+House of Cards
+[list]
+[*]Rebuilt and redecorated, with higher ceilings.
+[*]Furniture can now be broken. Collision and texture bugs fixed.
+[*]Dealer: slam radius 20 -> 25
+[/list]
 
-New items, for every class
-- Ring of Gambling: +3 INT, and the enemies you kill have a chance to drop double gold. It grows with your Perception.
-- Amulet of Cards: every critical hit draws a card that changes its damage, from -50% to +50%. A blessed one also gives Intelligence or Dexterity.
+Endless mode
+[list]
+[*]Harder from floor 36: tougher and stronger enemies, matching armor sets, 20% more monsters.
+[*]From floor 40, every 5 floors: enemies +4% Max HP, +1% damage reduction (75% most), +2% damage dealt.
+[/list]
+
+Class balance
+[list]
+[*]Stat scaling is now diminishing: points 1-10 count fully, 11-25 count 35%, above 25 count 25%.
+[*]Class spells start at 70% strength and reach 100% at level 16.
+[*]Time Rift: MP cost 8 -> 15
+[*]Colossus: allies no longer raise the Max HP gauge
+[*]Colossus: Minotaur hits raise the gauge 75% slower
+(If you have feedback about scaling feel free to dm me on discord Ven0os)
+[/list]
 
 Gambler
-- 8 new poker hands, 17 in all: Rainbow, Black Hand, Red Hand, Skip Straight, Twenty-One, Blaze, Round the Corner and Dead Man's Hand. Each one has its own effect.
+[list]
+[*]You now draw at least one card to cast. Your draw sets how many cards Card Throw and Card Fan use.
+[*]Card damage per level: 3% -> 0.3%
+[*]Card Throw and Card Fan damage per INT: 4% -> 3%
+[*]Card Throw: each card thrown deals 2 base Magic Damage, so the total is 2 x the number of cards drawn (4 cards: 9 -> 8)
+[*]Card Fan: base Magic Damage per card 9 -> 8
+[*]Laid hands add a % of damage instead of a flat value: High Card +15%, Pair +20%, Two Pair +30%, Straight +35%, Flush +40%, Three of a Kind +50%, Four of a Kind +80%, Royal Flush +125%
+[*]Spades: +10% damage -> +10% card speed
+[*]Card Fan: cards now seek the nearest enemies, one each
+[*]Card Throw: cards follow your aim while the spell is cast
+[*]Card Table: you can browse it while a permanent card is waiting
+[/list]
+
+Stone Golem
+[list]
+[*]Eats rocks instead of food. When starving, it can eat a wall: 20% slower for 3 seconds, +10% damage taken for 5 seconds.
+[/list]
+
+Fixes
+[list]
+[*]Modded races now show in the Assist Shrine
+[*]Gambler hat texture fixed
+[*]Steam achievements are now available
+[/list]
 
 Already installed? Run Install.bat again with the same folder. Your modded saves are kept. In co-op, everyone needs this same version.

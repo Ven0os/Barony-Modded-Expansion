@@ -1,6 +1,6 @@
 BARONY MODDED EXPANSION - for Barony 5.0.2 (formerly MO: Classes)
-Classes: Sanctifier, Thanaturge, Gunslinger, Assassin, Chronomancer, Colossus, Hexeater, Gambler
-Race: Stone Golem. Bonus dungeon: the House of Cards.
+Classes: Sanctifier, Thanaturge, Gunslinger, Assassin, Chronomancer, Colossus, Hexeater, Gambler, Humanoid Slime
+Races: Stone Golem and Card Soldier. Endless mode. Bonus dungeon: the House of Cards.
 ==================================================================
 
 INSTALL
@@ -26,6 +26,16 @@ INSTALL
 
 LANGUAGE
   English, like Barony itself.
+
+STAT SCALING OF THE CLASSES
+  Diminishing: stat points 1-10 count fully, 11-25 count 35%, above 25 count 25%.
+  Class spells start at 70% strength and reach 100% at level 16.
+
+HUMANOID SLIME
+  Playable as a Slime. It wears an armor that cannot be removed, and only accessories.
+  Predation: devour an enemy below 5% HP. A red frame on its health bar shows when you can.
+  Metamorphosis: take the shape, stats and spells of a creature you devoured. The more of
+  them you eat, the stronger the shape.
 
 SANCTIFIER - 40 HP, 30 MP, +2 STR, +2 CON, -1 DEX, -1 PER
   Starts with a full armor set of its own (Hallowed Diadem, Sanctifier's Cuirass and
@@ -76,8 +86,8 @@ SANCTIFIER - 40 HP, 30 MP, +2 STR, +2 CON, -1 DEX, -1 PER
   A curse removed another way (scroll, spell, fountain) leaves the item at +1, no power.
 
   Starting spell, Pugilist's Judgement (12 MP, 12 s): puts the weapon away and sets the
-  fists ablaze. +15% attack speed, +30% of your Strength as damage, +10% damage resistance,
-  3% lifesteal. When it ends, the backlash costs 10% of your Max HP. It can't kill you.
+  fists ablaze. +15% attack speed, 1 + 30% of your Strength as damage, +10% damage resistance,
+  5% lifesteal. When it ends, the backlash costs 10% of your Max HP. It can't kill you.
 
 THANATURGE - 30 HP, 40 MP, +2 INT, +1 DEX, +1 CHR, -1 STR
   Starts with the Soulstring Bow, Thanaturge's Cowl, Shroud of Souls, boots, 40 bone and
@@ -101,13 +111,17 @@ THANATURGE - 30 HP, 40 MP, +2 INT, +1 DEX, +1 CHR, -1 STR
 GUNSLINGER - 25 HP, 30 MP, +4 DEX, +1 PER, -3 CON. Very hard.
   Picking this class sets the Automaton race if you own Legends & Pariahs, or Human if you
   don't. You can still change it. The race you had comes back if you switch class.
-  A single rifle: it can't be put away, dropped, lost or broken.
+  Walks 10% slower forward and 5% faster backward.
+  A single rifle, and no other weapon: it can't be dropped, sold, lost or broken.
+  Everything that isn't a weapon can be held, in either hand: lockpicks, keys, tools, potions,
+  instruments. The rifle waits in the bag while the main hand holds something else, and comes
+  back as soon as it is empty. No shield, and pickaxes, spellbooks and foci count as weapons.
   Musketeer's Coat (3 AC): riveted to its frame. It can't come off, wear out or be replaced.
   Musketeer's Hat: doors, chests and objects take 40% of your bullet damage, +5% per blessing.
   Without the hat, a bullet only deals 1 to them.
-  Musketeer's Boots: trousers and boots, riveted too. For looks only (0 AC).
-  No other armor, only circlets, a mask, a cloak, an amulet and a ring, and a light in the
-  other hand. It moves at the same speed as any other class.
+  Musketeer's Boots and Gloves: riveted too. For looks only (0 AC, no bonus).
+  No other armor on its body or head, only circlets, a mask, a cloak, an amulet and a ring.
+  It moves at the same speed as any other class.
   No spells but the one in its rifle: it can't learn or cast any other. Scrolls still work.
   Also starts with a torch, 2 healing potions, bread and an apple.
   15 rounds per magazine, infinite ammo. It never reloads on its own: press the Reload key
@@ -116,20 +130,23 @@ GUNSLINGER - 25 HP, 30 MP, +4 DEX, +1 PER, -3 CON. Very hard.
   Shots have no travel time and no range limit. Full damage up to 5 tiles, then less and less,
   down to 75% from 15 tiles. No creature makes bullets glance off: ghouls, golems and
   skeletons take full damage. A shot that grazes a monster still hits it.
-  Each cleared floor: +4 damage (no limit), +12% fire rate (10 levels) or +5 rounds
+  Each cleared floor: +4 damage (no limit), +8% fire rate (10 levels) or +5 rounds
   per magazine (no limit). Esc keeps the choice for later, in the bag.
   Every 5 floors: one effect out of 3 offered. You keep 3; after that, swap one or keep yours.
-    Incendiary   50% chance to burn          Tesla        10% damage to 2 nearby enemies
+    Incendiary   50% chance to burn          Tesla        5% damage to 2 nearby enemies
     Ricochet     bounces at 70% damage       Frost        Slow for 3 s
     Piercing     pierces, +50% armor pierce  Explosive    50% damage within 2 tiles
-    Acid         Poison for 5 s              Repair       +1 Max HP on kill
-    Leech        5% lifesteal                Homing       bullets seek the closest enemy
+    Acid         Poison for 5 s              Scavenger    +5 rounds on kill
+    Leech        10% lifesteal               Focus        +5% damage per hit in a row, +20% most
     Executioner  +30% below 30% HP           Critical     15% chance to deal double damage
     Impact       knocks back                 Concussive   10% chance to stun for 1 s
     Drum Mag     +8 rounds, 30% faster reload
   Floor 10: one spell, embedded for good. All three scale with INT and
-  cost bullets from the magazine instead of MP. The Railgun always crits.
+  with the damage of your bullets, and cost bullets from the magazine instead of MP. The Railgun
+  always crits.
     Plasma Burst (5 bullets, 5 s), Scorching Railgun (10 bullets, 9 s), Frost Bomb (8 bullets, 9 s)
+  Plasma Burst fires 7 bolts that stick to foes and explode after 0.6 s, with half damage within
+  1.5 tiles. If the foe dies first, its bolts fly to the next one, or explode if nobody is near.
   Breach: that spell has a 25% chance to blow up a locked door it hits, +3% per point of DEX
   and PER. Half that on iron doors.
   1 to 4 gold on kill. 1% damage resistance per 1000 gold, 10% at most.
@@ -145,7 +162,10 @@ ASSASSIN - 30 HP, 30 MP, +2 DEX, -1 STR, -1 CON, -1 CHR
   Backstab: from behind, while hidden, attack, even up close: a target that turns around at the
   last moment is still hit in the back. A critical hit that ignores armor, plus 7%
   of the target's max HP from 10 DEX. The critical hit is x2, and x3 from 21 DEX. 6 s
-  cooldown, reset if the target dies.
+  cooldown, reset if the target dies. It also works on peaceful humans and shopkeepers, who
+  turn hostile like after any other hit. Never on your followers.
+  While hidden, you don't set off the pressure plates wired to a trap: arrows, magic, spears
+  and boulders. The other plates still work.
   Shadow Daggers (Sword skill): +30% attack speed, Deep Wound deals 12% of the hit over
   3 s. It does not stack (the highest one stays) but adds to the game's own Bleed.
   Second dagger: craft it with the kit (6 metal scrap, salvage gives 2 back) and equip it.
@@ -157,15 +177,25 @@ ASSASSIN - 30 HP, 30 MP, +2 DEX, -1 STR, -1 CON, -1 CHR
   +15% speed for 3 s.
 
 CHRONOMANCER - 30 HP, 40 MP, +3 INT, +1 STR, +1 DEX, -1 CHR
-  Starts with the Clockhand Staff, Dial Mantle, boots, a torch, a healing and a mana potion,
-  bread and an apple. Also knows the Slow spell.
-  The Echo: a double repeats your melee blows 1.8 s later, where you stood, at 40% damage.
-  It also hits chests and doors, never your allies.
+  Starts with the Clockhand Staff, Dial Mantle, Dial Hat, Dial Robe, Dial Gloves, Dial Boots,
+  a torch, a healing and a mana potion, bread and an apple. Also knows Time Rift.
+  The Echo: a double repeats your blows, shots, throws and damaging spells 0.7 s later, from
+  where you stood, at 40% damage. Its blows also hit chests and doors. It never hurts your
+  allies, and walls stop its shots.
   An enemy killed by the Echo gives 3 MP.
   Rewind (12 MP, 20 s cooldown): teleports you to where you stood 3 s ago and restores the
   HP lost since then, up to 40% of your max HP. The Echo hits at 100% for 5 s. From 10 INT,
   nearby enemies are slowed for 3 s.
-  Clockhand Staff: the Echo hits at 50%. Dial Mantle: Rewind recharges in 16 s.
+  Time Rift (15 MP): aim at the floor like Meteor and tear time open there, up to 4 tiles
+  away, 1.5 tile radius.
+  10 damage, +2 per INT. Slows, and marks foes as Rifted for 6 s: they take +20% damage
+  from your Echo. The Echo casts it again 0.7 s later.
+  Press the details key on any spell of the mod to read its effects and damage bonuses.
+  Clockhand Staff: 6 attack, and the Echo hits 10% harder. Dial Mantle: Rewind recharges in 16 s.
+  Dial Hat: the Echo hits 5% harder: 55% with the staff.
+  Dial Robe: the Echo also casts the spells you learn, for free, damage and healing alike. Not
+  for sustained spells, summons, shapes, travel, crafting and spells that cost HP.
+  Dial Gloves and Dial Boots: 1 armor each.
   The time left before the next Rewind shows on its icon in your hotbar.
 
 COLOSSUS - 55 HP, 20 MP, +4 CON, +1 STR, -3 DEX, -1 INT
@@ -180,6 +210,7 @@ COLOSSUS - 55 HP, 20 MP, +4 CON, +1 STR, -3 DEX, -1 INT
   enemies are stunned for 1 s.
   Aftershock: your next melee hit also deals 15% of the damage taken in Stone Form. It lasts
   30 s and is spent on the first enemy you hit.
+  Allies and Minotaurs: allies no longer raise it, Minotaurs raise it 75% slower.
   Monument: every 100 damage endured gives Max HP for good: +1 down to floor 10, +2 from
   floor 11, +3 from floor 21. Your body grows with it.
   Guardian: allies and servants within 4 tiles take 20% less damage.
@@ -203,74 +234,137 @@ HEXEATER - 25 HP, 45 MP, +4 INT, +1 PER, -2 STR, -2 CON
   Hexeater's Robe: +1 INT.
 
 GAMBLER - 25 HP, 40 MP, +2 INT, +2 CHR, +1 DEX, +1 PER, -2 STR, -2 CON
-  Starts with the Fan Bow, the High Roller's Hat, the Croupier's Vest, the Quick Sleeves, the
-  Cloak of Cards, loafers, a Deck of Cards, a healing potion, a potion of restore magic, a torch
-  and bread. Knows Card Throw (4 MP), Card Fan (9 MP), Marked Card (5 MP) and Showdown (8 MP).
+  Starts with the Fan Bow, the High Roller's Hat, the Gambler's Vest, the Quick Sleeves, the
+  Cloak of Cards, loafers, a healing potion, a potion of restore magic, a torch
+  and bread. Knows Card Throw (5 MP), Card Fan (16 MP) and Showdown (18 MP).
+  The vest, the gloves and the loafers give 1 armor each.
+  You need at least one drawn card to cast. Your draw sets how many cards Card Throw and
+  Card Fan use.
+  Card Throw: your cards fly one after another where you aim, and follow your aim while the
+  spell is cast. 2 base damage per card.
+  Card Fan: your cards fan out, up to 5 tiles. Marked foes first, then the nearest, one each.
+  Extra cards go back to them at half damage. 8 base damage per card.
+  Both: +3% damage per INT, diminishing, and +0.3% per level. A laid hand adds from +15%
+  (High Card) to +125% (Royal Flush).
   Deck: 4 cards on your first floor, then one more on every new floor, out of 52.
   Suits: your cards and your bow's arrows are cards of your deck, picked at random.
-    Spades +30% damage, Hearts heal you for 25% of the damage, Clubs slow for 3 s, Diamonds +1 MP.
-  Card Table: use the Deck of Cards, pick a spell and lay up to 4 cards on it. A card can only be
-  on one spell at a time. The hand stays there, and its cards add their damage to the spell.
-    High Card         the cards fly with the spell
+    Spades fly 10% faster, Hearts heal you for 10% of the damage, Clubs slow for 3 s, Diamonds +1 MP.
+    Another class with the Fan Bow only shoots Diamonds, at -10% damage.
+    The bow's cards fly straight to the crosshair.
+  Card Table: open it from your inventory, pick a spell and lay up to 4 cards on it. Clicking a spell
+  also opens the list of all your spells: choose the one you want in this slot. A card can only be
+  on one spell at a time, except a permanent card (see the House of Cards). The hand stays there, and its cards add their damage to the spell.
+    High Card         the cards add their damage
     Pair              sets foes on fire
-    Rainbow           4 different suits: cards leap and link both foes: for 5 s, the damage one takes also hurts the other
-    Black Hand        4 black cards: blinds foes for 3 s
+    Rainbow           4 different suits: your cards leap and link both foes: for 5 s, the damage one takes also hurts the other
+    Black Hand        4 black cards: confuses foes for 5 s: they strike each other
     Red Hand          4 red cards: heals you for 15% of the damage
     Two Pair          bounces to 2 more foes
     Skip Straight     a straight that skips one rank each time: makes you Fast for 5 s
     Twenty-One        cards worth exactly 21: one cast in three costs no MP
-    Straight          no casting time
+    Straight          casts 10% faster
     Blaze             only faces: frightens foes for 3 s
-    Flush             no MP cost
+    Flush             marks foes for 8 s: your cards home in on them and deal +15% damage
     Round the Corner  a straight that goes past the ace: cast twice, the second at half power
-    Three of a Kind   explodes on impact
-    Straight Flush    no casting time and no MP cost
+    Three of a Kind   explodes on impact: 75% of the damage to foes 2 tiles around; a foe alone burns
+    Straight Flush    casts 10% faster, and marks foes
     Four of a Kind    burns, bounces and explodes
     Dead Man's Hand   black aces and black eights: bounces, slays foes below 25% HP
     Royal Flush       every effect for one cast, then its cards become 4 new random ones
   Draw: press the Reload key (R) to draw a card, as in blackjack. Black cards boost attacks, red
   ones boost spells, aces and faces boost both, in % equal to their value, for 20 s. At exactly 21,
-  the bonuses are doubled. Above 21, you go Bust: they are lost, and you can't draw for 15 s (10 s
-  with the Cloak of Cards). The High Roller's Hat lets you go up to 22.
-  Showdown is aimed at the floor, up to 4 tiles away: the cards you drew land there. The closer to 21, the harder they hit.
+  all your spells deal 25% more damage. Above 21, you go Bust: they are lost, and you can't draw for 15 s (10 s
+  with the Cloak of Cards) and deal 30% less damage meanwhile. The High Roller's Hat lets you go up
+  to 22 and halves the damage of boulders.
+  Showdown is aimed at the floor, up to 4 tiles away. The cards you drew land there and explode, 2 tiles
+  around (3 at 21).
+  The closer to 21, the harder it hits.
   The explosion deals half damage but leaves a red zone for 8 seconds. Showdown holds two hands at the Card Table:
   the Buff hand chooses what the zone gives (damage, speed, casting, healing, mana, temporary HP, protection...),
   the Zone hand chooses who gets it and how (allies too, follows you, 3 tiles, 12 seconds). The buff lasts 2 seconds
-  after leaving, and a new zone replaces the last one.
+  after leaving, and a new zone replaces the last one. Everyone in the zone is marked with Card Enchantment,
+  which shows its buffs. Without a Buff hand, it stays empty.
+
+ENDLESS MODE
+  A steward with long red hair, the Wanderer, stands by the path where you start. Speak to her and choose:
+    Normal Run   defeat the final boss on floor 35 and escape. This is the default.
+    Endless Run  defeat the final boss, step through the portal, and the dungeon starts again.
+                 Floor 1 is now floor 36. You keep your character and all your equipment.
+  Any player can choose, for the whole party. You can change your mind until you go down.
+  From floor 36 on, monsters are tougher and stronger, wear matching armor and are 20% more
+  numerous. From floor 40, every 5 floors: +4% Max HP, +1% damage reduction (75% at most),
+  +2% damage.
+  From floor 36 on, any monster can appear on any floor, whatever the biome. Bosses stay in their
+  place, and a minotaur is rare. Armor: on the second loop, humanoid
+  monsters have a 25% chance for each empty slot (head, body, hands, feet), then 10% more each
+  loop, up to 75%. It goes from leather and iron to steel, then crystal.
+  The Gambler finds a card on every floor again, and the Gunslinger keeps getting upgrades.
+  The loop is kept in your save.
 
 THE HOUSE OF CARDS - bonus dungeon, open to every class
-  On each floor, a card door has a 2.5% chance to appear, 5% with a Gambler in the party. You hear
-  cards being shuffled when it is there. It never replaces a boss floor.
+  On each floor, a card portal has a 3.7% chance to appear, 7.4% with a Gambler in the party,
+  7.7% with a Card Soldier, 11.4% with both. You hear cards being shuffled when it is there.
+  It never replaces a boss floor.
   The House is on the same floor: enter on floor 23 and you stay on floor 23. Its exit leads to the
   next floor, 24.
   Four rooms, one per suit, are kept by card soldiers. Beat Spades and Hearts to open the west
   vault, Clubs and Diamonds to open the east one, and the Dealer to open his own. Their chests hold
-  Gambler equipment, unidentified and often blessed, and sometimes the Ring of Gambling.
-  The Dealer has more HP and deals more damage on deeper floors. Beat him for gold and items. A
-  Croupier then takes over the table and sells the whole Gambler set, the Ring of Gambling, the
-  Amulet of Cards, and potions, scrolls, food, arrows, a skeleton key, a spellbook and rare jewelry,
-  most of them in several copies. Prices rise with the floor and the blessing, and drop with your Trading skill.
+  weapons, armor, jewelry, staves and spellbooks of the game. One or two pieces of Gambler
+  equipment, the Ring of Gambling or a Gritted Seven also hide in the whole House. Everything is
+  unidentified and often blessed.
+  The Dealer has more HP and deals more damage on deeper floors. Twice in the fight he hides behind
+  his great shield and calls card soldiers, then monsters of the dungeon: kill them all to bring the
+  shield down. He also raises it while you look for the heart among his three cards. Nothing goes
+  through it. Pick the right card and the shield shatters: he is stunned, and takes double damage for
+  the first 1.5 seconds. Beat him for gold and items. A
+  Card Merchant then takes over the table and sells the whole Gambler set, the Ring of Gambling, the
+  Amulet of Cards, a Gritted Seven, potions, scrolls, food, arrows, a skeleton key, a spellbook and rare jewelry,
+  most of them in several copies. He also sells the only Spellbook of Meteor Card, blessed +2.
+  Meteor Card (30 MP, needs 100 in Sorcery): a burning ball of cards falls where you aim, up to 4
+  tiles away, and hits every foe within 2 tiles. 25% more damage when a Gambler casts it, and the
+  poker hand laid on it changes the meteor: fire, a wider blast, a second meteor...
+  Prices rise with the floor and the blessing, and drop with your Trading skill.
     Ring of Gambling  +3 INT. Enemies you kill have a 15% chance to drop double gold, +2% per point
                       of Perception, 75% at most. Enemies without gold may drop a few coins.
     Amulet of Cards   every critical hit draws a card that changes its damage, from -50% to +50%.
                       +1 gives 1 Intelligence or 1 Dexterity, +2 gives 2, and so on. Each blessing also
                       adds 5% to every card. A fully charged melee attack is a
                       critical hit. Cursed, it only draws bad cards.
-  Each Gambler also picks one Trump out of three, for the whole run:
-    Spades    your spells deal +20% damage, your Spades +60%
-    Hearts    your spells heal you for 10% of the damage, your Hearts for 50%
-    Clubs     your spells slow for 3 s, your Clubs stun for 0.8 s
-    Diamonds  your spells cost 25% less MP, your Diamonds give 2 MP
-    Wild      fills the empty slot of your poker hands with the card they need
+    Gritted Seven     a card held between your teeth. +1 to a random stat (+0 and +1), +2 at +2, and so
+                      on. Every 7th hit you land deals +7% damage and restores 7% of your Max HP
+                      and 7% of your Max MP.
+                      For the Gambler, drawing a card counts as a hit too, up to the 6th.
+  Each Gambler also picks one permanent card out of three real cards, for example the 5 of Hearts,
+  the Jack of Clubs or the Ace of Spades. A card found on a floor serves one spell at a time. A
+  permanent card goes on every spell at once, as often as you like, and is never discarded: a Royal
+  Flush only replaces the other cards. Beat the Dealer again to win another one.
+  Permanent cards are on the right of the Card Table.
 
 STONE GOLEM - race, playable with every class
   The Colossus is one by default. Pick another race if you prefer: its class doesn't change.
   +2 CON, +4 HP, -3 DEX, -1 CHR, -5 MP.
   Pushes boulders with its bare hands. Immune to poison and bleeding.
   Carries any weight. Every level gives Constitution, and rarely Dexterity.
+  When starving, it can eat a wall: 20% slower for 3 s and +10% damage taken for 5 s.
   Only eats Rocks: choose Consume on a Rock in your bag. It feeds you and heals 3% of your Max HP,
   then you chew for 10 s. You start with 5 Rocks. Ordinary food is refused, not wasted.
   Friendly with Humans and Automatons. Crystal Golems and Earth Elementals leave you alone.
+
+CARD SOLDIER - race, playable with every class
+  A soldier of the House of Cards: Spades (male) or Hearts (female). No DLC needed.
+  House of Cards portals: +4% chance on each floor, on top of the Gambler's bonus. A second
+  Card Soldier in the party adds nothing.
+  +2 DEX, +1 CHR, +1 INT. Poor at close combat: -20% melee damage.
+  Immune to Bleeding. Maces and ranged attacks deal 20% less damage to you. Swords and axes deal
+  20% more, and fire deals 1 more damage each time it burns you.
+  Friendly with Humans, Automatons and the soldiers of the House of Cards: they leave you alone
+  unless you strike first. You must still defeat a room to take its suit from the Dealer.
+  The Dealer himself has no mercy: against you, he calls dungeon monsters instead of his cards.
+
+SPELLS OF THE MOD - what they share with the game's own spells
+  Hats, foci and effects that boost magic power count for them, and so do Sigil and Absorb Magic.
+  Hitting foes with them trains Sorcery or Thaumaturgy. Their explosions break furniture and
+  fragile objects, never chests or doors. The Compendium has a page for them: Class Spells.
 
 LIMITS
   Made for Barony 5.0.2 on Windows. Keep Steam running.
@@ -278,7 +372,7 @@ LIMITS
   go to the Lobby Browser and enter it. Do not use the Steam "Invite" button: Steam
   would start the game without the mod.
   Keep your lobby on "Friends Only": players without the mod can see public lobbies.
-  Steam achievements, statistics and leaderboards are turned off with this mod.
+  Steam achievements and statistics work with this mod. Online leaderboards stay turned off.
   In multiplayer, everyone needs this same version of the mod.
   Not compatible with S.A.M. or with other mods that replace the .exe or the .json files.
 

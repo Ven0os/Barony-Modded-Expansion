@@ -246,11 +246,166 @@
 		rec("p_vague2"); fight(240, 0, 16, 9.4); uncut();
 	}
 
+	void filmStaff() // galerie10 : Gambanteinn en Giga sanctifie
+	{
+		static Item* arm; static Uint32 kept;
+		const auto outside = [](real_t t) { return Eye{ mix(-0.5, 0.7, t / 5), mix(3.3, 2.8, t / 5), -3.0, 3.0, 0, -0.12 }; };	// toute la tornade, du sol au plafond
+		clearFloor();
+		stage(17, 5, 3, outside);
+		once([]() {
+			kept = fpsLimit; fpsLimit = 60;	// les lueurs s'eteignent a leur vraie vitesse, le film etant a 50 images par seconde
+			arm = nullptr;
+			const Uint32 look = ModClasses::testRelic(MAGICSTAFF_LIGHTNING);
+			for ( int i = 0; i < 6000 && !arm; ++i )
+			{
+				st()->MISC_FLAGS[SEAL_FLAG] = ModClasses::MAX_SEALS; Item* x = newItem(MAGICSTAFF_LIGHTNING, EXCELLENT, 0, 1, look, true, nullptr); bless(x);
+				if ( ModClasses::isGiga(x) ) { arm = newItem(MAGICSTAFF_LIGHTNING, EXCELLENT, x->beatitude, 1, x->appearance, true, &st()->inventory); }
+				free(x);
+			}
+			check(arm != nullptr, "Gambanteinn Giga obtenu");
+			st()->shield = nullptr; st()->GOLD = 0; keepAlive();
+		});
+		// l'infobulle
+		once([]() { turbo = 7; }); wait(700); once([]() { turbo = 0; UIToastNotificationManager.term(true); players[0]->openStatusScreen(GUI_MODE_INVENTORY, INVENTORY_MODE_ITEM); });
+		wait(40);
+		auto point = []() { const SDL_Rect at = slotOf(arm); mousex = omousex = at.x; mousey = omousey = at.y; mousexrel = 1; inputs.getVirtualMouse(0)->draw_cursor = true; inputs.getVirtualMouse(0)->lastMovementFromController = false; };
+		step([=]() { point(); return elapsed() > 45; });
+		once([]() { hearing.clear(); startFilm("tease_a_infobulle.mp4", xres, yres); });
+		step([=]() { point(); return elapsed() > 220; });
+		cut();
+		once([]() { players[0]->closeAllGUIs(CLOSEGUI_ENABLE_SHOOTMODE, CLOSEGUI_CLOSE_ALL); st()->weapon = arm; });
+		const std::vector<std::array<real_t, 2>> pack = { { 3.0, 0 }, { 3.0, 1.3 }, { 3.0, -1.3 }, { 4.2, 0.6 } };
+		// par ses yeux, avec son interface, puis de l'exterieur
+		for ( int view = 0; view < 2; ++view )
+		{
+			home(); tidy();
+			extras(GOBLIN, pack, 3000);
+			once([]() { turbo = 7; }); wait(700); once([]() { turbo = 0; hushMonsters(); keepAlive(); st()->HP = 60; });
+			if ( view == 0 ) { rec("b_yeux"); }
+			else { once([]() { me()->skill[3] = 1; }); film("c_dehors", outside); once([]() { hearing.clear(); setGlobalVolume(1.0, 0.0, 1.0, 0.0, 0.0, 0.0); }); }
+			wait(50);
+			once([]() { me()->attack(1, 0, nullptr); });
+			wait(190);
+			cut();
+			once([]() { rig = nullptr; if ( me() ) { me()->skill[3] = 0; } });
+			removeAll(); wait(10);
+		}
+		once([]() { ::fov = eyesFov; nohud = false; fpsLimit = kept; });
+	}
+
+	void filmSlime() // galerie11 : le Humanoid Slime, sa tenue, il devore, choisit une forme et se bat
+	{
+		static Entity* prey; static int taken;
+		const auto put = [](Monster kind, real_t far_, int hp) {
+			once([=]() { prey = spawn(kind, me()->x + 16 * far_ * wayX, me()->y + 16 * far_ * wayY); if ( prey ) { prey->yaw = me()->yaw + PI; prey->setEffect(EFF_PARALYZED, true, 3000, false); prey->getStats()->HP = prey->getStats()->MAXHP = 100; } });
+			wait(3);
+			once([=]() { // les mains vides : son butin cacherait l'effet
+				if ( !prey ) { return; }
+				Stat* g = prey->getStats(); g->HP = hp; g->STR = 12; g->GOLD = 0; g->helmet = g->breastplate = g->gloves = g->shoes = g->shield = g->weapon = g->cloak = g->mask = g->amulet = g->ring = nullptr; list_FreeAll(&g->inventory);
+				updateEnemyBar(me(), prey, getMonsterLocalizedName(kind).c_str(), g->HP, g->MAXHP, false, DMG_DEFAULT);
+			});
+		};
+		const auto wound = [](int hp) { // un coup porte, avec son vrai geste ; la vie qui reste est fixee pour la demonstration
+			once([]() { clicking = true; }); wait(9);
+			once([=]() { clicking = false; if ( !prey || !uidToEntity(prey->getUID()) ) { return; } Stat* g = prey->getStats(); g->HP = hp; playSoundEntity(prey, 28, 64); for ( int i = 0; i < 4; ++i ) { spawnGib(prey); } updateEnemyBar(me(), prey, getMonsterLocalizedName(g->type).c_str(), g->HP, g->MAXHP, false, DMG_DEFAULT); });
+			wait(34);
+		};
+		const auto devour = []() { once([]() { st()->MP = st()->MAXMP; castSpellInit(me()->getUID(), getSpellFromID(SPELL_PREDATION), false, false); }); };
+		const auto shape = [](Monster kind) {
+			once([]() { st()->MP = st()->MAXMP; castSpellInit(me()->getUID(), getSpellFromID(SPELL_METAMORPHOSE), false, false); });
+			wait(60);
+			step([=]() { // la souris passe sur les cartes, puis s'arrete sur la bonne
+				Frame* list = gameUIFrame[0]->findFrame("mod prey list");
+				static const Monster SEEN[] = { GOATMAN, INSECTOID, GOBLIN };
+				const int at = (int)elapsed() / 34;
+				Button* b = list ? list->findButton(("prey " + std::to_string((int)(at < 3 ? SEEN[at] : kind))).c_str()) : nullptr;
+				if ( b ) { const SDL_Rect at = b->getAbsoluteSize(); mousex = omousex = at.x + at.w / 2; mousey = omousey = at.y + at.h / 2; mousexrel = 1; inputs.getVirtualMouse(0)->draw_cursor = true; inputs.getVirtualMouse(0)->lastMovementFromController = false; }
+				if ( elapsed() == 150 ) { check(b != nullptr, "la liste montre la proie"); if ( b ) { b->activate(); } }
+				return elapsed() > 155;
+			});
+			once([]() { players[0]->closeAllGUIs(CLOSEGUI_ENABLE_SHOOTMODE, CLOSEGUI_CLOSE_ALL); });
+			wait(75);
+		};
+		const auto become = [](Monster kind) { // sans passer par la souris ; aucune forme : le sort seul y revient
+			once([]() { st()->MP = st()->MAXMP; castSpellInit(me()->getUID(), getSpellFromID(SPELL_METAMORPHOSE), false, false); });
+			if ( kind == NOTHING ) { return; }
+			wait(55); once([=]() { Frame* list = gameUIFrame[0]->findFrame("mod prey list"); if ( Button* b = list ? list->findButton(("prey " + std::to_string((int)kind)).c_str()) : nullptr ) { b->activate(); } });
+		};
+		const auto swing = [](int times) { for ( int i = 0; i < times; ++i ) { once([]() { clicking = true; }); wait(12); once([]() { clicking = false; }); wait(40); } };
+		clearFloor();
+		const auto around = [](real_t t) { const real_t a = 0.25 + 2 * PI * mix(0, 1, t / 5.4); return Eye{ 1.5 * cos(a), 1.5 * sin(a), 0.4, 0, 0, 0.0 }; };
+		const auto aside = [](real_t t) { return Eye{ mix(1.5, 0.6, t / 3), 2.3, -1.2, 0.65, 0, 0.05 }; };
+		const auto after = [](real_t t) { return Eye{ mix(1.9, 1.6, t / 5), mix(1.2, 0.5, t / 5), -0.4, 0, 0, 0.02 }; };
+		static size_t found; // un etage apres l'autre, jusqu'a une salle ou aucun mur ne passe devant les trois cameras
+		for ( int level : { 7, 8, 6, 9, 7, 8, 6, 9 } )
+		{
+			stage(level, 5, 3, aside);
+			once([=]() {
+				bool open = true; for ( int i = -1; i <= 4; ++i ) { for ( int j = -1; j <= 1; ++j ) { open = open && ground((int)(ax / 16) + wayX * i - wayY * j, (int)(ay / 16) + wayY * i + wayX * j); } }
+				const int bad = std::min(obstacles(around, 0), obstacles(around, 1)) + std::min(obstacles(aside, 0), obstacles(aside, 1)) + std::min(obstacles(after, 0), obstacles(after, 1));
+				say("      etage %d : libre %d, obstacles %d", level, (int)open, bad);
+				if ( open && bad < 30 ) { current = found - 1; }
+			});
+		}
+		found = steps.size();
+		once([]() { // trop sombre : la lumiere neutre du parchemin du jeu
+			const auto lit = [](real_t far_) { const vec4_t& one = lightmaps[0][(int)(me()->y / 16 + far_ * wayY) + (int)(me()->x / 16 + far_ * wayX) * map.height]; return (one.x + one.y + one.z) / 3.0; };
+			const double mean = (lit(0) + lit(1) + lit(2)) / 3; say("      lumiere %.0f", mean);
+			if ( mean < 75 ) { addLight((int)(me()->x / 16) + 2 * wayX, (int)(me()->y / 16) + 2 * wayY, mean < 35 ? "scroll_light" : "magic_foci_idle_brown"); }
+		});
+		once([]() { check(client_classes[0] == CLASS_SLIME && ModClasses::isSlime(0), "classe et race Slime"); st()->MAXHP = st()->HP = 200; st()->LVL = 10; st()->shield = nullptr; });
+		once([]() { turbo = 7; }); wait(700); once([]() { turbo = 0; });
+		// sa tenue : de face, de profil, de dos
+		home(); tidy();
+		once([]() { me()->skill[3] = 1; outsideFov = 50; });
+		film("0_tenue", around);
+		once([]() { hearing.clear(); setGlobalVolume(1.0, 0.0, 1.0, 0.0, 0.0, 0.0); });
+		wait(290);
+		cut();
+		once([]() { rig = nullptr; me()->skill[3] = 0; ::fov = eyesFov; nohud = false; });
+		// par ses yeux : la proie au-dessus du seuil, un coup, puis en dessous
+		home(); tidy();
+		rec("a_predation");
+		put(GOBLIN, 1.4, 62); wait(40); wound(34); wound(4); wait(70); devour(); wait(95);
+		once([]() { check(st()->attributes["mod_eaten"] == "1", "Predation devore le gobelin", st()->attributes["mod_eaten"]); });
+		put(TROLL, 1.5, 40); wait(30); wound(5); wait(45); devour(); wait(95);
+		once([]() { check(st()->attributes["mod_eaten"] == "2", "Predation devore le troll", st()->attributes["mod_eaten"]); });
+		uncut();
+		// de l'exterieur : la gelee attrape la proie et l'avale
+		home(); tidy();
+		put(SKELETON, 1.5, 4);
+		once([]() { me()->skill[3] = 1; outsideFov = 58; });
+		film("b_dehors", aside);
+		once([]() { hearing.clear(); setGlobalVolume(1.0, 0.0, 1.0, 0.0, 0.0, 0.0); hushMonsters(); });
+		wait(55); devour(); wait(110);
+		cut();
+		once([]() { rig = nullptr; me()->skill[3] = 0; ::fov = eyesFov; nohud = false; });
+		home(); tidy(); once([]() { turbo = 7; }); wait(700); once([]() { turbo = 0; keepAlive(); });
+		// la liste, puis la forme de troll
+		once([]() { st()->attributes["mod_prey"] = f("%d:1:16,10,8,10,6,8;%d:9:3,4,1,2,2,0;%d:5:12,8,7,-1,2,-1;%d:2:8,9,4,10,5,2;", (int)VAMPIRE, (int)INSECTOID, (int)GOATMAN, (int)CREATURE_IMP) + st()->attributes["mod_prey"]; });
+		rec("c_forme");
+		shape(TROLL);
+		once([]() { check(me()->effectPolymorph == TROLL, "forme de troll", f("%d", (int)me()->effectPolymorph)); });
+		put(SKELETON, 1.2, 60); swing(3);
+		uncut();
+		once([]() { removeAll(); hushMonsters(); }); home(); tidy();
+		// de l'exterieur : il redevient lui-meme, puis change encore
+		once([]() { me()->skill[3] = 1; outsideFov = 50; });
+		film("d_change", after);
+		once([]() { hearing.clear(); setGlobalVolume(1.0, 0.0, 1.0, 0.0, 0.0, 0.0); });
+		wait(50);
+		become(NOTHING); wait(115);
+		become(GOATMAN); wait(85);
+		become(NOTHING); wait(115);
+		cut();
+		once([]() { rig = nullptr; me()->skill[3] = 0; players[0]->closeAllGUIs(CLOSEGUI_ENABLE_SHOOTMODE, CLOSEGUI_CLOSE_ALL); ::fov = eyesFov; nohud = false; });
+	}
+
 	void scenarioGalerie()
 	{
 		const int who = atoi(getenv("MODTEST") + strlen("galerie"));
 		once([]() { eachFilmFrame = &noteSounds; eyesFov = ::fov; say("      champ de vision %.0f", eyesFov); setGlobalVolume(1.0, 0.0, 1.0, 0.0, 0.0, 0.0); soundState("au depart"); }); // seulement les sons du jeu : ni musique, ni ambiance
-		if ( who == 9 ) { filmHouse(); return; } if ( who == 8 ) { filmMagic(); return; } if ( who == 7 ) { filmGuard(); return; }
+		if ( who == 11 ) { filmSlime(); return; } if ( who == 10 ) { filmStaff(); return; } if ( who == 9 ) { filmHouse(); return; } if ( who == 8 ) { filmMagic(); return; } if ( who == 7 ) { filmGuard(); return; }
 		clearFloor();
 		auto nothing = []() {};
 		outsideFov = 62;

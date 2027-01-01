@@ -71,7 +71,7 @@
 		once([]() {
 			walking = false;
 			check(hypot(me()->x - x0, me()->y - y0) < 0.5, "une statue ne marche pas", f("%.2f unite", hypot(me()->x - x0, me()->y - y0)));
-			check(wordOf("mod stone gauge", "stone text") == std::to_string(8 + 2 * st()->CON + 20), "jauge : degats de l'eclatement", wordOf("mod stone gauge", "stone text"));
+			check(wordOf("mod stone gauge", "stone text") == std::to_string((int)std::lround((8 + 2 * st()->CON) * 0.7) + 20), "jauge : degats de l'eclatement", wordOf("mod stone gauge", "stone text"));
 			check(ModClasses::refusesCast(0, SPELL_FORCEBOLT), "la pierre ne lance pas de sorts");
 			hp0 = st()->HP; far0 = uidToEntity(prey) ? entityDist(uidToEntity(prey), me()) : 0;
 			clicking = true;
@@ -169,7 +169,14 @@
 			st()->MISC_FLAGS[CURSE_FLAG] = 0; e->getStats()->HP = 2000; e->modHP(-100);
 			const int near_ = 2000 - e->getStats()->HP, part = monumentPart(0);
 			const real_t x = e->x; e->x = me()->x + 16 * 6; e->getStats()->HP = 2000; e->modHP(-100); const int away = 2000 - e->getStats()->HP; e->x = x;
-			check(near_ == 80 && away == 100 && part == 20, "Gardien : -20 % a 4 cases, compte pour le Monument", f("%d de pres, %d de loin, Monument %d", near_, away, part));
+			check(near_ == 80 && away == 100 && part == 0, "Gardien : -20 % a 4 cases, la jauge ne monte pas pour un allie", f("%d de pres, %d de loin, Monument %d", near_, away, part));
+			// coups recus : un allie ne compte pas, le Minotaure compte pour un quart
+			st()->MISC_FLAGS[CURSE_FLAG] = 0; st()->HP = st()->MAXHP = 500;
+			ModClasses::deepForce(me(), e); me()->modHP(-40); const int friendly = monumentPart(0);
+			const Monster kind = e->getStats()->type; const int owner = e->monsterAllyIndex; e->monsterAllyIndex = -1; e->getStats()->type = MINOTAUR;
+			ModClasses::deepForce(me(), e); me()->modHP(-40); const int beast = monumentPart(0);
+			e->getStats()->type = kind; e->monsterAllyIndex = owner;
+			check(friendly == 0 && beast == 10, "allie : rien ; Minotaure : 75 % de moins", f("allie %d, Minotaure %d", friendly, beast));
 			int sum = 0; e->getStats()->HP = 2000; for ( int i = 0; i < 300; ++i ) { e->modHP(-3); } sum = 2000 - e->getStats()->HP; check(abs(sum - 720) < 60, "juste en moyenne sur de petits coups", f("%d pour 900", sum));
 		});
 		removeAll();
@@ -252,7 +259,7 @@
 		await("objet_vu");
 		once([]() { if ( Entity* e = uidToEntity(lying) ) { list_RemoveNode(e->mynode); } stats[1]->MP = stats[1]->MAXMP; stats[1]->HP = stats[1]->MAXHP; });
 		// Gardien : l'hote pres de l'invite souffre moins
-		once([]() { st()->breastplate = nullptr; st()->HP = st()->MAXHP = 100; stats[1]->MISC_FLAGS[CURSE_FLAG] = 0; me()->modHP(-20); check(st()->HP == 84 && monumentPart(1) == 4, "Gardien : l'hote pres du Colosse souffre 20 % de moins", f("%d PV, Monument %d", st()->HP, monumentPart(1))); });
+		once([]() { st()->breastplate = nullptr; st()->HP = st()->MAXHP = 100; stats[1]->MISC_FLAGS[CURSE_FLAG] = 0; me()->modHP(-20); check(st()->HP == 84 && monumentPart(1) == 0, "Gardien : l'hote pres du Colosse souffre 20 % de moins", f("%d PV, Monument %d", st()->HP, monumentPart(1))); });
 		tell("sort");
 		step([]() { return ModClasses::stoneForm(stats[1]) || elapsed() > 600; });
 		wait(20);

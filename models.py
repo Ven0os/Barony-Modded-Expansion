@@ -1537,6 +1537,7 @@ ORDER += ['fusil', 'fusil_fp', 'balle', 'balle_feu', 'etincelle', 'eclair']
 ORDER += ['dague', 'dague_fp', 'entaille', 'goutte', 'fumee']
 ORDER += ['fusil_fp_vide', 'chargeur', 'douille', 'plasma', 'bombe_givre', 'glace', 'rayon']
 ORDER += ['baton', 'baton_fp', 'manteau', 'cadran', 'aiguille', 'sable']
+# Gambanteinn et son Maelstrom : dessines par gambanteinn.py, ajoutes a la fin de models.txt
 ORDER += ['nuit_capuche', 'nuit_plastron', 'nuit_plastron_court', 'nuit_gants', 'nuit_brasD', 'nuit_brasG', 'nuit_brasDplie', 'nuit_brasGplie', 'nuit_fp',
           'nuit_bottes', 'nuit_D', 'nuit_G', 'nuit_courtes_D', 'nuit_courtes_G', 'nuit_cape']
 ORDER += ['trou_ver', 'pilier', 'etoile_filante', 'fendoir', 'laser', 'laser_onde', 'etoile_bleue', 'etoile_violette', 'etoile_rouge', 'trace']

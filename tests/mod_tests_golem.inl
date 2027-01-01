@@ -16,7 +16,7 @@
 			Stat bare(0); bare.sex = st()->sex; bare.playerRace = RACE_HUMAN; bare.stat_appearance = 0; say("      PV %d PM %d, FOR %d DEX %d CON %d INT %d PER %d CHR %d", st()->MAXHP, st()->MAXMP, st()->STR, st()->DEX, st()->CON, st()->INT, st()->PER, st()->CHR);
 			{ Stat one(0), two(0); one.playerRace = RACE_HUMAN; two.playerRace = RACE_CARD_SOLDIER; one.stat_appearance = two.stat_appearance = 0; one.CON = two.CON = 3; one.MAXHP = two.MAXHP = 30; ModClasses::raceStats(&one); ModClasses::raceStats(&two); check(two.CON == 3 && two.MAXHP == 30 && two.DEX == one.DEX + 2 && two.CHR == one.CHR + 1 && two.INT == one.INT + 1, "ni PV ni Constitution en moins", f("CON %d, PV %d", two.CON, two.MAXHP)); }
 			{ Stat* s = st(); Entity* foe = spawn(GOBLIN, me()->x, me()->y); const int mine = ModClasses::meleeDamage(s, foe, 100, false), fists = ModClasses::meleeDamage(s, foe, 10, true); s->playerRace = RACE_HUMAN; const int his = ModClasses::meleeDamage(s, foe, 100, false); s->playerRace = RACE_CARD_SOLDIER; if ( foe ) { foe->getStats()->HP = 0; } check(his == 100 && mine == 80 && fists == 8, "20 % de degats en moins au corps a corps", f("%d contre %d, poings %d", mine, his, fists)); }
-			check(me()->sprite == parts && Entity::isPlayerHeadSprite(me()->sprite) && Entity::getMonsterTypeFromSprite(me()->sprite) == HUMAN, "tete de carte", f("%d", me()->sprite));
+			check(me()->sprite == parts && Entity::isPlayerHeadSprite(me()->sprite) && Entity::getMonsterTypeFromSprite(me()->sprite) == HUMAN, "tete de carte", f("%d head %d body %d models %d torso %d", me()->sprite, ModClasses::raceHead(RACE_SLIME, MALE), (int)ModClasses::raceBody(0), (int)nummodels, limb(me(), 1)->sprite));
 			int potions = 0; for ( node_t* k = st()->inventory.first; k; k = k->next ) { potions += ((Item*)k->element)->type == POTION_POLYMORPH; } check(potions == 0, "pas de potion de metamorphose");
 		});
 		clearFloor();
@@ -66,7 +66,7 @@
 			check(st()->MAXHP == 59 && st()->MAXMP == 15, "+4 PV, -5 PM sur le Colosse", f("PV %d PM %d, FOR %d DEX %d CON %d CHR %d", st()->MAXHP, st()->MAXMP, st()->STR, st()->DEX, st()->CON, st()->CHR));
 			check(rocks() == 5, "cinq cailloux au depart", f("%d", rocks()));
 			Item* legs = st()->shoes; Item* coat = st()->breastplate; Item* hat = st()->helmet; Item* mask = st()->mask; (void)legs; (void)hat; (void)mask;
-			check(me()->sprite == GOLEM_HEAD_MODEL && Entity::isPlayerHeadSprite(me()->sprite) && Entity::getMonsterTypeFromSprite(me()->sprite) == HUMAN, "tete de pierre", f("%d", me()->sprite));
+			check(me()->sprite == GOLEM_HEAD_MODEL && Entity::isPlayerHeadSprite(me()->sprite) && Entity::getMonsterTypeFromSprite(me()->sprite) == HUMAN, "tete de pierre", f("%d head %d body %d models %d torso %d", me()->sprite, ModClasses::raceHead(RACE_SLIME, MALE), (int)ModClasses::raceBody(0), (int)nummodels, limb(me(), 1)->sprite));
 			st()->breastplate = nullptr; players[0]->entity->setDefaultPlayerModel(0, HUMAN, LIMB_HUMANOID_TORSO, me()->sprite); st()->breastplate = coat;
 		});
 		clearFloor();
@@ -209,4 +209,72 @@
 		await("fin", 3000);
 		once([]() { check(me() && me()->sprite == GOLEM_HEAD_MODEL && ModClasses::isGolem(clientnum), "toujours un golem a l'etage suivant"); });
 		wait(90);
+	}
+
+	void scenarioSlime()
+	{
+		clearFloor();
+		once([]() { corridor(6); keepAlive(); st()->sex = MALE; me()->sprite = ModClasses::raceHead(RACE_SLIME, MALE); });
+		wait(20);
+		once([]() {
+			check(st()->playerRace == RACE_SLIME && ModClasses::isSlime(0), "race Slime en jeu", f("%d", (int)st()->playerRace));
+			bool acid = false; for ( node_t* n = players[0]->magic.spellList.first; n; n = n->next ) { acid = acid || ((spell_t*)n->element)->ID == SPELL_ACID_SPRAY; }
+			check(acid, "jet d'acide connu");
+			check(!me()->setEffect(EFF_POISONED, true, 100, false) && !me()->setEffect(EFF_BLEEDING, true, 100, false), "ni poison ni saignement");
+			Item* helm = newItem(IRON_HELM, SERVICABLE, 0, 1, 0, true, nullptr);
+			check(!ModClasses::refusesEquip(0, helm, &st()->helmet), "la race porte des armures"); free(helm);
+			std::string all; for ( int k = 0; k < 7; ++k ) { const double with = Entity::getDamageTableMultiplier(me(), *st(), (DamageTableType)k); st()->playerRace = RACE_HUMAN; const double without = Entity::getDamageTableMultiplier(me(), *st(), (DamageTableType)k); st()->playerRace = RACE_SLIME; all += f("%.2f/%.2f ", with, without); }
+			say("      degats slime/humain : %s", all.c_str());
+			check(ModClasses::raceBody(0) && ModClasses::raceHead(RACE_SLIME, MALE) == me()->sprite && (st()->breastplate || limb(me(), 1)->sprite == me()->sprite + 1), "corps de gelee", f("%d head %d body %d models %d torso %d", me()->sprite, ModClasses::raceHead(RACE_SLIME, MALE), (int)ModClasses::raceBody(0), (int)nummodels, limb(me(), 1)->sprite));
+		});
+		once([]() { st()->MP = st()->MAXMP; castSpellInit(me()->getUID(), getSpellFromID(SPELL_ACID_SPRAY), false, false); });
+		wait(60);
+		once([]() { check(st()->MP < st()->MAXMP, "il crache son acide", f("%d/%d", st()->MP, st()->MAXMP)); });
+		once([]() { Stat* s = st(); s->helmet = s->breastplate = s->gloves = s->shoes = s->shield = s->weapon = s->cloak = s->mask = nullptr; }); wait(10); outside(true, 0.85); once([]() { players[0]->camera().z = 0.5; players[0]->camera().vang = 0.0; }); wait(20); shot("slime_corps");
+		outside(false);
+
+	}
+
+	static Entity* preyGoblin = nullptr;
+	void scenarioSlimeClasse()
+	{
+		clearFloor();
+		once([]() { corridor(6); keepAlive(); me()->sprite = ModClasses::raceHead(RACE_SLIME, MALE); });
+		wait(20);
+		once([]() {
+			check(client_classes[0] == CLASS_SLIME && ModClasses::isSlime(0), "classe et race Slime", f("%d", client_classes[0]));
+			say("      FOR %d DEX %d CON %d INT %d, PV %d PM %d, epee %d commerce %d", st()->STR, st()->DEX, st()->CON, st()->INT, st()->MAXHP, st()->MAXMP, st()->getProficiency(PRO_SWORD), st()->getProficiency(PRO_TRADING));
+			check(st()->getProficiency(PRO_SWORD) == 0 && st()->getProficiency(PRO_TRADING) == 10, "talents : melee 0, le reste 10");
+			Item* helm = newItem(IRON_HELM, SERVICABLE, 0, 1, 0, true, nullptr);
+			check(ModClasses::refusesEquip(0, helm, &st()->helmet), "la classe ne porte pas d'armure"); check(!ModClasses::refusesEquip(0, helm, &st()->cloak) && !ModClasses::refusesEquip(0, helm, &st()->ring) && !ModClasses::refusesEquip(0, helm, &st()->amulet) && !ModClasses::refusesEquip(0, helm, &st()->mask), "la classe porte les accessoires"); { Stat other(0); other.playerRace = RACE_HUMAN; ModClasses::initStats(CLASS_SLIME, &other); check(other.playerRace == RACE_SLIME, "la classe impose la race"); } free(helm);
+			preyGoblin = spawn(GOBLIN, me()->x + 20, me()->y); me()->yaw = 0.0; st()->MAXHP = st()->HP = 500; preyGoblin->setEffect(EFF_PARALYZED, true, 2000, false);
+		});
+		wait(5);
+		once([]() { Stat* g = preyGoblin->getStats(); preyGoblin->x = me()->x + 20; preyGoblin->y = me()->y; g->STR = 12; g->HP = 1; updateEnemyBar(me(), preyGoblin, "goblin", 1, g->MAXHP, false, DMG_DEFAULT); });
+		wait(10);
+		shot("slime_repere");
+		once([]() { preyGoblin->x = me()->x + 20; preyGoblin->y = me()->y; me()->yaw = 0.0; st()->MP = st()->MAXMP; preyGoblin->getStats()->MAXHP = 100; preyGoblin->getStats()->HP = 4; say("      avant : MP %d, effets para %d, proie %.0f %.0f, HP %d", st()->MP, (int)st()->getEffectActive(EFF_PARALYZED), preyGoblin->x - me()->x, preyGoblin->y - me()->y, st()->HP); castSpellInit(me()->getUID(), getSpellFromID(SPELL_PREDATION), false, false); say("      lancement : MP %d, animation %d", st()->MP, (int)cast_animation[0].active); });
+		wait(60);
+		once([]() { check(st()->attributes["mod_prey"].size() > 4 && st()->attributes["mod_eaten"] == "1", "Predation devore la proie", st()->attributes["mod_prey"].c_str()); st()->MP = st()->MAXMP; castSpellInit(me()->getUID(), getSpellFromID(SPELL_METAMORPHOSE), false, false); });
+		wait(40);
+		shot("slime_liste");
+		static int str0;
+		once([]() {
+			str0 = statGetSTR(st(), me());
+			Frame* list = gameUIFrame[0]->findFrame("mod prey list"); say("      liste %d, gui %d, MP %d, message forme %s", (int)(list != nullptr), (int)players[0]->gui_mode, st()->MP, st()->attributes["mod_form"].c_str());
+			Button* b = list ? list->findButton(("prey " + std::to_string((int)GOBLIN)).c_str()) : nullptr;
+			check(b != nullptr, "la liste montre le gobelin");
+			if ( b ) { b->activate(); }
+		});
+		wait(60);
+		once([]() { check(me()->effectPolymorph == GOBLIN && statGetSTR(st(), me()) > str0, "il prend sa forme et sa force", f("%d, FOR %d -> %d", me()->effectPolymorph, str0, statGetSTR(st(), me()))); });
+		shot("slime_gobelin");
+		once([]() { st()->MP = st()->MAXMP; castSpellInit(me()->getUID(), getSpellFromID(SPELL_METAMORPHOSE), false, false); });
+		wait(60);
+		once([]() { check(me()->effectPolymorph == NOTHING && statGetSTR(st(), me()) == str0, "il revient a sa forme", f("%d, FOR %d", me()->effectPolymorph, statGetSTR(st(), me()))); });
+		// monter de niveau faisait planter le jeu : la classe n'avait pas de poids de caracteristiques
+		static int level0;
+		once([]() { level0 = st()->LVL; });
+		for ( int i = 0; i < 6; ++i ) { once([]() { st()->EXP = 100; }); wait(20); }
+		once([]() { check(st()->LVL >= level0 + 6, "six niveaux gagnes sans plantage", f("%d -> %d", level0, st()->LVL)); });
 	}

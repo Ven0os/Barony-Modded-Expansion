@@ -89,6 +89,50 @@
 	static bool dazed(Uint32 uid) { Entity* e = uidToEntity(uid); const int left = e ? e->getStats()->EFFECTS_TIMERS[EFF_STUNNED] : 0; return left > 0 && left <= 100; } // les cibles d'essai sont deja figees, pour bien plus longtemps
 	static int powerOf(Uint32 uid) { Entity* e = uidToEntity(uid); return e ? Entity::getAttack(e, e->getStats(), false) : 0; }
 
+	// Gambanteinn : ordinaire il lance la foudre, Giga sanctifie il ouvre le Maelstrom
+	void scenarioBaton()
+	{
+		static Uint32 prey, side[2]; static int before; static real_t apart; static Item* arm;
+		const auto gap = []() { Entity* a = uidToEntity(side[0]); Entity* b = uidToEntity(side[1]); return a && b ? hypot(a->x - b->x, a->y - b->y) : 0.0; };
+		clearFloor();
+		once([=]() {
+			arm = nullptr;
+			const Uint32 look = ModClasses::testRelic(MAGICSTAFF_LIGHTNING);
+			for ( int i = 0; i < 6000 && !arm; ++i )
+			{
+				st()->MISC_FLAGS[SEAL_FLAG] = ModClasses::MAX_SEALS; Item* x = newItem(MAGICSTAFF_LIGHTNING, EXCELLENT, 0, 1, look, true, nullptr); bless(x);
+				if ( ModClasses::isGiga(x) ) { arm = newItem(MAGICSTAFF_LIGHTNING, EXCELLENT, x->beatitude, 1, x->appearance, true, &st()->inventory); }
+				free(x);
+			}
+			check(arm && ModClasses::legendStaff(arm), "Gambanteinn Giga obtenu");
+			corridor(8); keepAlive(); st()->shield = nullptr; st()->GOLD = 0;
+			st()->weapon = newItem(MAGICSTAFF_LIGHTNING, EXCELLENT, 0, 1, look, true, &st()->inventory);
+			prey = dummy(3.0, false, 1000);
+			side[0] = dummy(3.0, false, 1000, GOBLIN, true, 1.1); side[1] = dummy(3.0, false, 1000, GOBLIN, true, -1.1);
+		});
+		wait(300);
+		shot("baton_main");
+		once([=]() { before = hpOf(prey); apart = gap(); me()->attack(1, 0, nullptr); });
+		wait(60);
+		once([=]() { check(hpOf(prey) < before && popup("Maelstrom") == "", "baton ordinaire : la foudre, pas de tourbillon", f("%d degats", before - hpOf(prey))); st()->weapon = arm; before = hpOf(prey); apart = gap(); });
+		wait(40);
+		once([=]() { me()->attack(1, 0, nullptr); });
+		wait(20);
+		shot("baton_maelstrom_1");
+		wait(30);
+		shot("baton_maelstrom_2");
+		wait(70);
+		once([=]() {
+			check(before - hpOf(prey) >= 120, "Maelstrom : quatre fois 3 % des PV max", f("%d degats", before - hpOf(prey)));
+			check(gap() < apart - 4.0, "les ennemis sont tires vers le centre", f("%.1f puis %.1f", apart, gap()));
+			check(popup("Maelstrom") != "", "annonce du total", popup("Maelstrom"));
+			check(st()->weapon && st()->weapon->status == EXCELLENT, "le baton ne s'use pas");
+		});
+		once([]() { players[0]->openStatusScreen(GUI_MODE_INVENTORY, INVENTORY_MODE_ITEM); st()->weapon = nullptr; });
+		wait(40);
+		step([=]() { const SDL_Rect at = slotOf(arm); mousex = omousex = at.x; mousey = omousey = at.y; mousexrel = 1; inputs.getVirtualMouse(0)->draw_cursor = true; inputs.getVirtualMouse(0)->lastMovementFromController = false; if ( elapsed() == 45 ) { pendingShot = "test_baton_infobulle.png"; } return elapsed() > 60; });
+	}
+
 	void scenarioLegendes()
 	{
 		struct One { ItemType type; const char *file, *say; int percent; const char* fr; };

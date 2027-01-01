@@ -2,8 +2,8 @@
 
 Unofficial mod for [Barony](https://store.steampowered.com/app/371970/Barony/) 5.0.2 by Turning Wheel LLC.
 
-- Classes: Sanctifier, Thanaturge, Gunslinger, Assassin, Chronomancer, Colossus, Hexeater, Gambler
-- Race: Stone Golem
+- Classes: Sanctifier, Thanaturge, Gunslinger, Assassin, Chronomancer, Colossus, Hexeater, Gambler, Humanoid Slime
+- Races: Stone Golem and Card Soldier
 - Bonus dungeon: the House of Cards
 - Endless mode
 

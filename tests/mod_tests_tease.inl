@@ -34,13 +34,18 @@
 	{
 		return [=](real_t t) { const real_t k = t / secs, r = mix(r0, r1, k), a = a0 + (a1 - a0) * std::min((real_t)1, k); return Eye{ cx + r * cos(a), cy + r * sin(a), mix(z0, z1, k), cx, cy, tilt }; };
 	}
+	int obstacles(const std::function<Eye(real_t)>& move, int m) // murs et piliers entre la camera et son sujet, d'un cote (0) ou de l'autre (1)
+	{
+		int bad = 0;
+		for ( real_t t = 0; t < 4; t += 0.1 ) { const Eye e = move(t); for ( real_t k = 0; k <= 1; k += 0.1 ) { const real_t a = e.ahead + (e.atAhead - e.ahead) * k, s = (m ? -1 : 1) * (e.side + (e.atSide - e.side) * k); for ( real_t o : { -0.25, 0.25 } ) { bad += wall((int)floor((ax + 16 * (a * wayX - (s + o) * wayY)) / 16), (int)floor((ay + 16 * (a * wayY + (s + o) * wayX)) / 16)); }
+			for ( real_t o : { -1.6 * k - 0.2, -0.8 * k - 0.2, 0.8 * k + 0.2, 1.6 * k + 0.2 } ) { bad += wall((int)floor((ax + 16 * ((a + o) * wayX - s * wayY)) / 16), (int)floor((ay + 16 * ((a + o) * wayY + s * wayX)) / 16)); } } }
+		return bad;
+	}
 	void film(const std::string& name, std::function<Eye(real_t)> move)
 	{
 		once([=]() {
 			// du cote ou la camera ne traverse ni mur ni pilier
-			int bad[2] = { 0, 0 };
-			for ( int m = 0; m < 2; ++m ) { for ( real_t t = 0; t < 4; t += 0.1 ) { const Eye e = move(t); for ( real_t k = 0; k <= 1; k += 0.1 ) { const real_t a = e.ahead + (e.atAhead - e.ahead) * k, s = (m ? -1 : 1) * (e.side + (e.atSide - e.side) * k); for ( real_t o : { -0.25, 0.25 } ) { bad[m] += wall((int)floor((ax + 16 * (a * wayX - (s + o) * wayY)) / 16), (int)floor((ay + 16 * (a * wayY + (s + o) * wayX)) / 16)); }
-				for ( real_t o : { -1.6 * k - 0.2, -0.8 * k - 0.2, 0.8 * k + 0.2, 1.6 * k + 0.2 } ) { bad[m] += wall((int)floor((ax + 16 * ((a + o) * wayX - s * wayY)) / 16), (int)floor((ay + 16 * ((a + o) * wayY + s * wayX)) / 16)); } } } }
+			const int bad[2] = { obstacles(move, 0), obstacles(move, 1) };
 			const bool turn = bad[1] < bad[0];
 			say("      %s : obstacles %d / %d", name.c_str(), bad[0], bad[1]);
 			rolling = ticks; rig = turn ? std::function<Eye(real_t)>([=](real_t t) { Eye e = move(t); e.side = -e.side; e.atSide = -e.atSide; return e; }) : move;
@@ -48,7 +53,7 @@
 		once([=]() { rolling = ticks; startFilm("tease_" + name + ".mp4", xres, yres); });
 	}
 	void cut() { once([]() { stopFilm(); }); }
-	void stage(int level, int ahead, int half)
+	void stage(int level, int ahead, int half, std::function<Eye(real_t)> move = nullptr) // move : une camera qui doit voir tout le plateau, d'un cote au moins
 	{
 		once([=]() { currentlevel = level - 1; });
 		nextFloor();
@@ -64,6 +69,7 @@
 				for ( int i = -5; i <= ahead + 3; ++i ) { for ( int j : { half + 1, half + 2, -half - 1, -half - 2 } ) { score += wall(x + dx * i - dy * j, y + dy * i + dx * j); } } // des murs au fond plutot que le vide
 				if ( lane ) { const vec4_t& lit = lightmaps[0][y + x * map.height]; score += 60 - (int)std::min(60.f, fabsf((lit.x + lit.y + lit.z) / 3.f - 105.f) * 0.7f) - (int)std::min(40.f, fabsf(lit.x - lit.z) * 0.6f); } // une lumiere douce et neutre
 				for ( int i = 0; lane && ahead > 4 && i <= ahead; i += 2 ) { const vec4_t& lit = lightmaps[0][y + dy * i + (x + dx * i) * map.height]; score -= (int)std::min(60.f, fabsf((lit.x + lit.y + lit.z) / 3.f - 105.f) * 0.7f); } // une longue course reste dans la lumiere
+				if ( lane && move ) { ax = x * 16 + 8; ay = y * 16 + 8; wayX = dx; wayY = dy; score -= 2 * std::min(obstacles(move, 0), obstacles(move, 1)); }
 				if ( lane && score > bestScore ) { bestScore = score; bx = x; by = y; bd = d; }
 			} } }
 			say("      plateau %d,%d sens %d, note %d", bx, by, bd, bestScore);

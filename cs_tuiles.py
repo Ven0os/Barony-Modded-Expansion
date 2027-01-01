@@ -343,7 +343,9 @@ if __name__ == "__main__":
     for k in range(1, 8): globals()[f"plafond_{k + 1}"] = lambda k=k: dalle(k)
     for k, n in enumerate(("n", "e", "s", "o")): globals()["corniche_" + n] = lambda k=k: rebord(0, k)
     for k, n in enumerate(("no", "ne", "se", "so")): globals()["corniche_" + n] = lambda k=k: rebord(1, k)
-    ims = {n: globals()[n]() for n in NOMS}
+    ims = {n: globals()[n]() for n in NOMS}; BASE = list(NOMS)
+    from cs_geantes import blocs  # les grandes images, coupees en blocs
+    for n, im in blocs(): ims[n] = im; NOMS.append(n)
     for n, im in ims.items(): im.save(f"{JEU}/images/ui/mod/bloc_{n}.png")
     liste = f"{JEU}/images/tiles.txt"; lignes = open(liste, newline="").read().split("\n")[:PREMIERE]
     assert len(lignes) == PREMIERE and "fortress_mulch" in lignes[-1]
@@ -352,8 +354,8 @@ if __name__ == "__main__":
     open(liste, "w", newline="").write("\n".join(lignes + [f"images/ui/mod/bloc_{n}.png" + fin for n in NOMS]).rstrip("\r"))
     print(len(NOMS), "blocs, a partir de", PREMIERE)
     if PLANCHE:
-        k = 3; W = 8; P = Image.new("RGB", (W * (2 * N * k + 12), 7 * (2 * N * k + 12)), (24, 24, 28))
-        for i, n in enumerate(NOMS):
+        k = 3; W = 8; P = Image.new("RGB", (W * (2 * N * k + 12), 8 * (2 * N * k + 12)), (24, 24, 28))
+        for i, n in enumerate(BASE):
             for a in range(2):
                 for b in range(2): P.paste(ims[n].convert("RGB").resize((N * k, N * k), 0), ((i % W) * (2 * N * k + 12) + a * N * k, (i // W) * (2 * N * k + 12) + b * N * k))
         P.save(PLANCHE)

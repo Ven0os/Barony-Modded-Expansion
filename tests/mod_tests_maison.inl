@@ -18,6 +18,7 @@
 		step([]() { return (ModClasses::inCardHouse() && me() && me()->ticks > 40) || elapsed() > 600; });
 		once([]() { check(ModClasses::inCardHouse(), "reprise : il revient dans la Maison", f("%s, etage %d", map.name, currentlevel)); });
 	}
+	void passagesFree();
 	void toTheDealer()
 	{
 		once([]() { st()->MAXHP = st()->HP = 5000; });
@@ -79,11 +80,16 @@
 		safeWait(30); shot("maison_entree");
 		standAt(16, 21, NORTH); safeWait(25); shot("maison_galerie");
 		standAt(19, 14, WEST); safeWait(25); shot("maison_enseigne");
+		standAt(5, 14.5, NORTH); safeWait(20); shot("maison_haut");
 		standAt(9.5, 14, WEST); safeWait(12); shot("maison_piques");
 		// un soldat attaque : ses coups, sa pose
 		once([]() { hits = 0; most = 0; hp = st()->HP; foe = 0; st()->MAXHP = st()->HP = 500; hp = 500; });
 		step([]() { if ( st()->HP < hp ) { ++hits; most = std::max(most, hp - st()->HP); } st()->HP = 500; hp = 500; return hits >= 6 || elapsed() > 500; });
 		once([]() { check(hits > 0 && most > 0 && most < 25, "les piques le frappent", f("%d coups, %d PV au plus", hits, most)); });
+		standAt(8.2, 14, WEST);
+		{ static const auto near0 = []() -> int { auto g = guardsOf(0); if ( g.empty() ) { return -1; } Entity* e = g[0]; for ( Entity* o : g ) { if ( entityDist(o, me()) < entityDist(e, me()) ) { e = o; } } me()->yaw = atan2(e->y - me()->y, e->x - me()->x); return (int)e->skill[8]; };
+		step([]() { st()->HP = 500; return near0() == 4 || elapsed() > 300; }); safeWait(12); shot("maison_coup1");
+		step([]() { st()->HP = 500; return near0() == 1 || elapsed() > 300; }); safeWait(5); shot("maison_coup2"); safeWait(30); shot("maison_coup3"); }
 		shot("maison_piques_combat");
 		once([]() { for ( Entity* e : guardsOf(0) ) { e->getStats()->HP = 0; } });
 		safeWait(6); shot("maison_piques_tombent");
@@ -353,21 +359,24 @@
 		struct Way { const char* name; real_t x0, y0, x1, y1; };
 		static const Way WAYS[] = { { "herses du tripot", 15, 9, 17, 12 }, { "entree de la galerie", 15, 21, 17, 24 }, { "chambre du Croupier", 2.2, 5, 6, 6 }, { "sortie du Croupier", 25, 5, 27, 6 }, { "sortie", 15.3, 29, 16.7, 31 }, { "chambre ouest", 4, 23, 5, 26 }, { "chambre est", 27, 23, 28, 26 },
 			{ "couloir des piques", 8, 13, 13, 15 }, { "couloir des trefles", 19, 13, 24, 15 }, { "couloir des coeurs", 8, 19, 13, 21 }, { "couloir des carreaux", 19, 19, 24, 21 }, { "tapis de l'entree", 15, 23, 17, 29 }, { "coffre 1", 2, 29, 3, 30 }, { "coffre 2", 7, 29, 8, 30 }, { "coffre 3", 24, 29, 25, 30 }, { "coffre 4", 29, 29, 30, 30 }, { "coffre 5", 2, 2, 3, 3 }, { "coffre 6", 2, 8, 3, 9 } };
-		std::string blocked; int props = 0; std::vector<char> shut(32 * 32, 0);
+		std::string blocked; int props = 0, solids = 0; std::vector<Entity*> opened;
 		for ( node_t* n = map.entities->first; n; n = n->next )
 		{
-			Entity* e = (Entity*)n->element;
-			if ( e->flags[INVISIBLE] || e->behavior == &actMonster || e->behavior == &actPlayer || e->behavior == &actGate || e->behavior == &ModClasses::actCardDoor ) { continue; }
-			if ( !e->flags[PASSABLE] && e->x > 0 && e->y > 0 && e->x < 512 && e->y < 512 ) { shut[(int)(e->x / 16) + 32 * (int)(e->y / 16)] = 1; }
-			if ( e->behavior != &ModClasses::actHouseProp || e->z < -6.5 || e->skill[1] >= 7 || e->y > 30.4 * 16 || !models[e->sprite] ) { continue; } // les enseignes et les lampes sont en l'air ; on marche a travers les cartes du portail, couchees au sol (7 et plus)
-			++props; const real_t wide = std::max(models[e->sprite]->sizex * fabs(cos(e->yaw)) + models[e->sprite]->sizey * fabs(sin(e->yaw)), 1.0) * e->scalex / 4, deep = std::max(models[e->sprite]->sizey * fabs(cos(e->yaw)) + models[e->sprite]->sizex * fabs(sin(e->yaw)), 1.0) * e->scalex / 4;
+			Entity* e = (Entity*)n->element; const bool solid = e->behavior == &actColliderDecoration;
+			if ( !e->flags[PASSABLE] && (e->behavior == &actGate || e->behavior == &actMonster || e->behavior == &ModClasses::actCardDoor) ) { opened.push_back(e); } // le temps de la marche
+			if ( e->flags[INVISIBLE] || !models[e->sprite] || (!solid && (e->behavior != &ModClasses::actHouseProp || e->z < -6.5 || (e->skill[1] >= 7 && e->skill[1] != 10) || e->y > 30.4 * 16)) ) { continue; } // les enseignes et les lampes sont en l'air ; on marche a travers les cartes du portail, couchees au sol (7 et plus)
+			++(solid ? solids : props); const real_t wide = std::max(models[e->sprite]->sizex * fabs(cos(e->yaw)) + models[e->sprite]->sizey * fabs(sin(e->yaw)), 1.0) * e->scalex / 4, deep = std::max(models[e->sprite]->sizey * fabs(cos(e->yaw)) + models[e->sprite]->sizex * fabs(sin(e->yaw)), 1.0) * e->scalex / 4;
 			for ( const Way& w : WAYS ) { if ( e->x + wide > w.x0 * 16 + 1 && e->x - wide < w.x1 * 16 - 1 && e->y + deep > w.y0 * 16 + 1 && e->y - deep < w.y1 * 16 - 1 ) { blocked += f("%s : modele %d en %.1f %.1f ; ", w.name, e->sprite - CARD_MODEL, e->x / 16, e->y / 16); } }
 		}
-		check(props > 60 && blocked.empty(), "aucun decor devant une entree, une sortie ou un coffre", f("%d decors ; ", props) + blocked);
-		std::vector<int> todo = { 16 * 100 + 27 }; std::set<int> seen(todo.begin(), todo.end());
-		for ( size_t k = 0; k < todo.size(); ++k ) { for ( int side = 0; side < 4; ++side ) { const int x = todo[k] / 100 + (side == 0) - (side == 1), y = todo[k] % 100 + (side == 2) - (side == 3); if ( x < 0 || y < 0 || x > 31 || y > 31 || map.tiles[OBSTACLELAYER + y * MAPLAYERS + x * MAPLAYERS * map.height] || shut[x + 32 * y] || !seen.insert(x * 100 + y).second ) { continue; } todo.push_back(x * 100 + y); } }
-		std::string lost; for ( const Way& w : WAYS ) { const int x = (int)((w.x0 + w.x1) / 2), y = (int)((w.y0 + w.y1) / 2); if ( !seen.count(x * 100 + y) ) { lost += std::string(w.name) + " ; "; } }
-		check(lost.empty(), "on atteint chaque passage et chaque coffre a pied", lost);
+		check(solids > 30 && blocked.empty(), "aucun decor devant une entree, une sortie ou un coffre", f("%d decors solides, %d autres ; ", solids, props) + blocked);
+		// la marche : tous les quarts de case, avec le test de collision du jeu lui-meme pour le corps du joueur
+		for ( Entity* e : opened ) { e->flags[PASSABLE] = true; }
+		const int N = 128, STEP = 4; std::vector<char> seen(N * N, 0); std::vector<int> todo = { (16 * 4) + N * (27 * 4) }; seen[todo[0]] = 1;
+		for ( size_t k = 0; k < todo.size(); ++k ) { for ( int side = 0; side < 4; ++side ) { const int x = todo[k] % N + (side == 0) - (side == 1), y = todo[k] / N + (side == 2) - (side == 3); if ( x < 0 || y < 0 || x >= N || y >= N || seen[x + N * y] || !barony_clear(x * STEP, y * STEP, me()) ) { continue; } seen[x + N * y] = 1; todo.push_back(x + N * y); } }
+		for ( Entity* e : opened ) { e->flags[PASSABLE] = false; }
+		std::string lost; for ( const Way& w : WAYS ) { bool there = false; for ( int y = (int)ceil(w.y0 * 4); y <= (int)floor(w.y1 * 4); ++y ) { for ( int x = (int)ceil(w.x0 * 4); x <= (int)floor(w.x1 * 4); ++x ) { there = there || seen[x + N * y]; } } if ( !there ) { lost += std::string(w.name) + " ; "; } }
+		int floor_ = 0, walked = 0; for ( int x = 0; x < 32; ++x ) { for ( int y = 0; y < 32; ++y ) { if ( map.tiles[OBSTACLELAYER + y * MAPLAYERS + x * MAPLAYERS * map.height] ) { continue; } ++floor_; bool in = false; for ( int i = 0; i < 4; ++i ) { for ( int j = 0; j < 4; ++j ) { in = in || seen[x * 4 + i + N * (y * 4 + j)]; } } walked += in; } }
+		check(lost.empty() && walked > floor_ * 9 / 10, "on atteint chaque passage et chaque coffre a pied", f("%d cases sur %d ; ", walked, floor_) + lost);
 	}
 	void scenarioMaison9() // les coffres, l'anneau
 	{
@@ -622,7 +631,150 @@
 			check(angry >= 3 && housed(MONSTER_UNUSED_6).empty(), "contre l'un des siens, le Croupier appelle le donjon", f("%d : %s", angry, kinds.c_str())); });
 	}
 
-	void scenarioMaison() { if ( duoNumber() == 12 ) { scenarioMaison12(); return; } if ( duoNumber() == 13 ) { scenarioMaison13(); return; }  const int n = duoNumber(); n == 2 || n == 10 ? scenarioMaison2() : n == 3 ? scenarioMaison3() : n == 4 ? scenarioMaison4() : n == 5 ? scenarioMaison5() : n == 6 ? scenarioMaison6() : n == 7 ? scenarioMaison7() : n == 8 ? scenarioMaison8() : n == 9 ? scenarioMaison9() : n == 11 ? scenarioMaison11() : scenarioMaison1(); }
+	struct View { const char* name; real_t x, y, yaw, tilt; };
+	static real_t WINGS_ROW(int suit) { return suit % 2 ? 20.0 : 14.0; }
+	void scenarioMaison14() // la visite : les memes yeux aux memes endroits, avant et apres chaque changement de la carte
+	{
+		static real_t eye = 0;
+		struct Post { Uint32 who; real_t x, y; };
+		static std::vector<Post> posts[4]; static std::vector<Uint32> out;
+		clearFloor();
+		once([]() { setDeck({ S_ + 3 }, { { SPELL_FORCEBOLT, { S_ + 4, H_ + 4 } } }); });
+		intoHouse(5);
+		once([]() { for ( int s = 0; s < 4; ++s ) { posts[s].clear(); std::string at; for ( Entity* e : guardsOf(s) ) { posts[s].push_back({ e->getUID(), e->x, e->y }); at += f("%.1f,%.1f ", e->x / 16, e->y / 16); } say("      gardes %d : %s", s, at.c_str()); } });
+		safeWait(40);
+		once([]() { eye = players[0]->camera().z; say("      yeux a %.2f, champ %.0f", eye, (double)::fov); me()->x = 19.4 * 16; me()->y = 30.3 * 16; TileEntityList.updateEntity(*me()); });
+		static const View VIEWS[] = {
+			{ "01_entree", 16, 29.2, NORTH, 0 }, { "02_seuil", 16, 23.6, NORTH, 0 }, { "03_galerie_du_sud", 16, 20.8, NORTH, 0 }, { "04_galerie_du_nord", 16, 11.5, SOUTH, 0 }, { "05_galerie_vers_ouest", 18.6, 16.8, WEST, 0 }, { "06_galerie_vers_est", 13.4, 16.8, EAST, 0 },
+			{ "07_porte_piques", 13.3, 14, WEST, 0 }, { "08_porte_coeurs", 13.3, 20, WEST, 0 }, { "09_porte_trefles", 18.7, 14, EAST, 0 }, { "10_porte_carreaux", 18.7, 20, EAST, 0 },
+			{ "11_piques", 8.7, 14, WEST, 0 }, { "12_coeurs", 8.7, 20, WEST, 0 }, { "13_trefles", 23.3, 14, EAST, 0 }, { "14_carreaux", 23.3, 20, EAST, 0 },
+			{ "15_piques_du_fond", 2.6, 13.6, EAST, 0 }, { "16_coeurs_du_fond", 3.2, 21.4, -0.3, 0 }, { "17_trefles_du_fond", 29.4, 13.6, WEST, 0 }, { "18_carreaux_du_fond", 28.6, 21.4, PI + 0.3, 0 },
+			{ "19_tripot", 16, 9.4, NORTH, 0 }, { "20_tripot_du_croupier", 16, 3.3, SOUTH, 0 }, { "21_tripot_de_biais", 6.2, 8.6, -0.5, 0 },
+			{ "22_chambre_ouest", 4.5, 25.4, SOUTH, 0 }, { "23_chambre_est", 27.5, 25.4, SOUTH, 0 }, { "24_chambre_du_croupier", 3.4, 1.8, SOUTH + 0.25, 0 },
+			{ "25_entree_vers_la_sortie", 16, 24.2, SOUTH, 0 }, { "26_contre_allee_du_jardin", 23.3, 11.5, 0.05, 0 }, { "27_bas_cote_des_piques", 1.6, 11.9, 0.35, 0 }, { "28_divans", 5.5, 22.6, NORTH, 0 }, { "29_dans_le_passage", 11.3, 14, WEST, 0 },
+			{ "30_sortie_du_prix", 21.5, 5.6, EAST, 0 }, { "31_galerie_coin", 13.6, 13.6, -2.5, 0 }, { "32_galerie_table", 13.3, 18.9, -2.3, 0.12 }, { "37_table_de_cartes", 18.6, 15.3, 0.75, 0.16 }, { "33_grand_trefle", 27.2, 14, EAST, 0 }, { "34_grand_pique", 4.6, 14, WEST, 0 } };
+		static const auto look = [](const View& v) {
+			step([v]() {
+				nohud = true; me()->skill[3] = 1; st()->HP = st()->MAXHP; st()->HUNGER = 900; UIToastNotificationManager.term(true);
+				auto& cam = players[0]->camera(); cam.x = v.x; cam.y = v.y; cam.z = eye; cam.ang = v.yaw; cam.vang = v.tilt; return elapsed() > 70; // la lumiere du jeu s'installe peu a peu
+			});
+			shot(std::string("visite_") + v.name);
+		};
+		for ( const View& v : VIEWS ) { look(v); }
+		once([]() { nohud = false; me()->skill[3] = 0; for ( int x = 0; x < (int)map.width; ++x ) { for ( int y = 0; y < (int)map.height; ++y ) { minimap[y][x] = map.tiles[OBSTACLELAYER + y * MAPLAYERS + x * MAPLAYERS * map.height] ? 2 : 1; } } });
+		safeWait(200); // les messages d'arrivee s'effacent
+		shot("visite_plan");
+		once([]() { passagesFree(); });
+		// chaque garde, remis a son poste, sort de sa salle par ses propres moyens
+		for ( int s = 0; s < 4; ++s )
+		{
+			once([=]() {
+				out.clear(); st()->MAXHP = st()->HP = 5000;
+				me()->x = (s < 2 ? 12.4 : 19.6) * 16; me()->y = WINGS_ROW(s) * 16; me()->yaw = s < 2 ? WEST : EAST; TileEntityList.updateEntity(*me());
+				for ( const Post& one : posts[s] ) { if ( Entity* e = uidToEntity(one.who) ) { e->x = one.x; e->y = one.y; TileEntityList.updateEntity(*e); e->getStats()->MAXHP = e->getStats()->HP = 5000; } }
+			});
+			step([=]() {
+				keepAlive(); st()->HP = 5000; me()->x = (s < 2 ? 12.4 : 19.6) * 16; me()->y = WINGS_ROW(s) * 16;
+				for ( const Post& one : posts[s] )
+				{
+					Entity* e = uidToEntity(one.who); if ( !e || std::find(out.begin(), out.end(), one.who) != out.end() ) { continue; }
+					if ( elapsed() % 50 == 2 ) { e->monsterAcquireAttackTarget(*me(), MONSTER_STATE_PATH); }
+					if ( s < 2 ? e->x > 9.6 * 16 : e->x < 22.4 * 16 ) { out.push_back(one.who); e->x = one.x; e->y = one.y; TileEntityList.updateEntity(*e); e->getStats()->HP = 0; } // il laisse la place aux autres
+				}
+				return out.size() >= posts[s].size() || elapsed() > 1500;
+			});
+			once([=]() { std::string stuck; for ( const Post& one : posts[s] ) { Entity* e = uidToEntity(one.who); if ( e && std::find(out.begin(), out.end(), one.who) == out.end() ) { stuck += f("poste %.1f,%.1f reste en %.1f,%.1f ; ", one.x / 16, one.y / 16, e->x / 16, e->y / 16); } } check(posts[s].size() == 4 && out.size() == 4, f("salle %d : ses quatre gardes sortent jusqu'au passage", s).c_str(), f("%d, %s", (int)out.size(), stuck.c_str())); for ( Entity* e : guardsOf(s) ) { e->getStats()->HP = 0; } });
+			safeWait(60);
+			if ( s == 0 ) { once([]() { me()->x = 19.4 * 16; me()->y = 30.3 * 16; TileEntityList.updateEntity(*me()); check((board(6) & 1) == 1, "les piques sont perdus", f("masque %d", board(6))); }); look({ "35_pique_eteint", 13.3, 14, WEST, 0 }); look({ "36_salle_eteinte", 8.7, 14, WEST, 0 }); once([]() { nohud = false; me()->skill[3] = 0; }); }
+		}
+	}
+	void scenarioMaison15() // ce que coute la carte : les images par seconde, un court instant sans limite, sur un etage du jeu puis dans la Maison
+	{
+		static real_t eye = 0, px = 0, py = 0; static Uint32 kept = 60, from = 0, since = 0; static std::vector<double> plain, house;
+		static const auto measure = [](const char* name, real_t x, real_t y, real_t yaw, std::vector<double>* into) {
+			once([]() { from = 0; kept = fpsLimit; });
+			step([=]() {
+				nohud = true; me()->skill[3] = 1; st()->HP = st()->MAXHP; st()->HUNGER = 900;
+				auto& cam = players[0]->camera(); cam.x = x ? x : px; cam.y = y ? y : py; cam.z = eye; cam.ang = yaw; cam.vang = 0;
+				if ( elapsed() < 50 ) { return false; }
+				fpsLimit = 1000;
+				if ( elapsed() < 60 ) { return false; }
+				if ( !from ) { from = cycles; since = SDL_GetTicks(); return false; }
+				const Uint32 spent = SDL_GetTicks() - since;
+				if ( spent < 1000 ) { return false; }
+				into->push_back((double)spent / std::max(1u, cycles - from)); say("      %s : %.2f ms par image", name, into->back()); fpsLimit = kept; return true;
+			});
+		};
+		clearFloor();
+		once([]() { plain.clear(); house.clear(); eye = players[0]->camera().z; px = players[0]->camera().x; py = players[0]->camera().y; say("      etage %d, %s", currentlevel, map.name); });
+		for ( int i = 0; i < 4; ++i ) { measure("etage du jeu", 0, 0, i * PI / 2, &plain); }
+		once([]() { me()->skill[3] = 0; nohud = false; });
+		intoHouse(5);
+		safeWait(40);
+		once([]() { me()->x = 19.4 * 16; me()->y = 30.3 * 16; TileEntityList.updateEntity(*me()); });
+		measure("entree", 16, 29.2, NORTH, &house); measure("galerie du sud", 16, 20.8, NORTH, &house); measure("galerie du nord", 16, 11.5, SOUTH, &house); measure("piques", 8.7, 14, WEST, &house); measure("coeurs", 8.7, 20, WEST, &house);
+		measure("trefles", 23.3, 14, EAST, &house); measure("carreaux", 23.3, 20, EAST, &house); measure("tripot", 16, 9.4, NORTH, &house); measure("tripot vers la sortie", 16, 3.3, SOUTH, &house); measure("chambre forte", 4.5, 25.4, SOUTH, &house);
+		once([]() { me()->skill[3] = 0; nohud = false; const auto mean = [](const std::vector<double>& all) { double sum = 0; for ( double one : all ) { sum += one; } return sum / std::max<size_t>(1, all.size()); }; check(!plain.empty() && !house.empty() && *std::max_element(house.begin(), house.end()) < 1000.0 / 60, "la Maison tient soixante images par seconde", f("etage du jeu %.2f ms, Maison %.2f ms, au pire %.2f ms", mean(plain), mean(house), *std::max_element(house.begin(), house.end()))); });
+	}
+	void scenarioMaison16() // la sortie du prix : il prend sa carte des que la fenetre s'ouvre, puis s'en va par l'est du tripot
+	{
+		clearFloor();
+		once([]() { setDeck({ S_ + 3 }, { { SPELL_FORCEBOLT, { S_ + 4, H_ + 4 } } }); });
+		intoHouse(5);
+		once([]() { ModClasses::testAct = DO_DEAL; for ( Entity* e : guardsOf(0) ) { e->getStats()->HP = 0; } });
+		safeWait(20);
+		toTheDealer();
+		once([]() { theDealer()->getStats()->HP = theDealer()->getStats()->MAXHP / 2 - 1; });
+		step([]() { keepAlive(); st()->HP = 5000; return housed(MONSTER_UNUSED_8).size() == 3 || elapsed() > 300; });
+		safeWait(420);
+		once([]() { for ( Entity* e : housed(MONSTER_UNUSED_8) ) { e->modHP(-5); break; } });
+		safeWait(80);
+		once([]() { theDealer()->setHP(0); });
+		safeWait(40);
+		once([]() { Entity* d = cardDoor(2); check(!theDealer() && board(7) == 3 && d && d->skill[1] == 1 && !d->flags[INVISIBLE], "vaincu : la sortie de l'est s'ouvre", f("etape %d", board(7))); });
+		step([]() { return offerFrame() || elapsed() > 800; });
+		wait(20);
+		clickOffer(300, 90); clickOffer(300, 308); wait(20);
+		once([]() { check(!offerFrame() && lastingCount(deckNow()) == 1, "il prend sa carte permanente", f("%d, %s", lastingCount(deckNow()), st()->attributes["mod_house"].c_str())); });
+		standAt(25.6, 5.5, EAST); wait(40); shot("maison_sortie_est"); why(2);
+		useHeld(70);
+		step([]() { return (!ModClasses::inCardHouse() && currentlevel == 6 && me()) || elapsed() > 500; });
+		once([]() { check(currentlevel == 6 && !ModClasses::inCardHouse() && st()->attributes["mod_house"] == "0 0", "la sortie du prix mene a l'etage suivant", f("%s, etage %d, %s", map.name, currentlevel, st()->attributes["mod_house"].c_str())); });
+	}
+	void scenarioMaison17() // les cordes de velours de l'entree : attachees aux deux poteaux, sous tous les angles ; un poteau casse les fait tomber
+	{
+		static const int POST = CARD_MODEL + 140, ROPE = POST + 1;
+		static real_t eye = 0;
+		static const auto named = [](int sprite) { std::vector<Entity*> v; for ( node_t* n = map.entities->first; n; n = n->next ) { Entity* e = (Entity*)n->element; if ( e->sprite == sprite ) { v.push_back(e); } } return v; };
+		static const auto look = [](const View& v) {
+			step([v]() {
+				nohud = true; me()->skill[3] = 1; st()->HP = st()->MAXHP; st()->HUNGER = 900; UIToastNotificationManager.term(true);
+				auto& cam = players[0]->camera(); cam.x = v.x; cam.y = v.y; cam.z = eye; cam.ang = v.yaw; cam.vang = v.tilt; return elapsed() > 70;
+			});
+			shot(std::string("corde_") + v.name);
+		};
+		clearFloor(); intoHouse(5); safeWait(40);
+		once([]() {
+			eye = players[0]->camera().z; me()->x = 19.4 * 16; me()->y = 30.3 * 16; TileEntityList.updateEntity(*me());
+			const auto posts = named(POST), ropes = named(ROPE); check(posts.size() == 4 && ropes.size() == 2, "quatre poteaux, deux cordes", f("%d, %d", (int)posts.size(), (int)ropes.size()));
+			for ( Entity* r : ropes )
+			{
+				const real_t half = models[r->sprite]->sizey / 4.0; // une case : une demi-unite
+				for ( int end = -1; end <= 1; end += 2 )
+				{
+					real_t best = 999; for ( Entity* p : posts ) { if ( fabs(p->yaw - r->yaw) < 0.01 ) { best = std::min(best, (real_t)hypot(p->x - r->x - half * end * -sin(r->yaw), p->y - r->y - half * end * cos(r->yaw))); } }
+					check(best < 0.3 && !r->flags[INVISIBLE], "le bout de la corde est dans l'axe de son poteau", f("ecart %.2f unite", best));
+				}
+			}
+			passagesFree();
+		});
+		static const View VIEWS[] = { { "1_face_ouest", 16.9, 24.7, WEST, 0.12 }, { "2_face_est", 15.1, 24.7, EAST, 0.12 }, { "3_biais", 15.8, 26.2, -2.35, 0.2 }, { "4_cote", 14.7, 27.4, NORTH, 0.1 }, { "5_dos", 13.1, 23.6, 0.65, 0.2 }, { "6_de_pres_nord", 15.5, 24.0, -2.7, 0.3 }, { "7_de_pres_sud", 15.5, 25.4, 2.7, 0.3 }, { "8_est_biais", 16.2, 26.2, -0.79, 0.2 }, { "9_est_cote", 17.3, 27.4, NORTH, 0.1 } };
+		for ( const View& v : VIEWS ) { look(v); }
+		once([]() { for ( Entity* p : named(POST) ) { if ( p->x < 256 && p->y < 24.7 * 16 ) { p->colliderCurrentHP = 0; } } });
+		look({ "a_poteau_casse", 16.9, 24.7, WEST, 0.12 });
+		once([]() { const auto ropes = named(ROPE); int hidden = 0; for ( Entity* r : ropes ) { hidden += r->flags[INVISIBLE]; check(r->flags[INVISIBLE] == (r->x < 256), "seule la corde du poteau casse tombe", f("%d poteaux", (int)named(POST).size())); } check(hidden == 1 && named(POST).size() == 3, "un poteau de moins, une corde de moins", f("%d", hidden)); nohud = false; me()->skill[3] = 0; });
+	}
+	void scenarioMaison() { if ( duoNumber() == 17 ) { scenarioMaison17(); return; } if ( duoNumber() == 16 ) { scenarioMaison16(); return; } if ( duoNumber() == 15 ) { scenarioMaison15(); return; } if ( duoNumber() == 14 ) { scenarioMaison14(); return; } if ( duoNumber() == 12 ) { scenarioMaison12(); return; } if ( duoNumber() == 13 ) { scenarioMaison13(); return; }  const int n = duoNumber(); n == 2 || n == 10 ? scenarioMaison2() : n == 3 ? scenarioMaison3() : n == 4 ? scenarioMaison4() : n == 5 ? scenarioMaison5() : n == 6 ? scenarioMaison6() : n == 7 ? scenarioMaison7() : n == 8 ? scenarioMaison8() : n == 9 ? scenarioMaison9() : n == 11 ? scenarioMaison11() : scenarioMaison1(); }
 
 	std::string listed(const std::vector<int>& v);
 	void scenarioMaison5() // sauvegarder dans la Maison, quitter, reprendre depuis le menu

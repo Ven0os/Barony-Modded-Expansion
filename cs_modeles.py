@@ -204,7 +204,7 @@ def tout():
     for i, c in enumerate("shcd"):
         for n in range(1, 14): M[f"cs_carte{i * 13 + n}"] = carte(c, n)
     for k in range(5): M[f"cs_atout{k + 1}"] = carte_atout(k)
-    M.update(cs_arc=arc(), cs_arc_fp=arc_fp(), cs_chapeau=chapeau(), cs_gilet=gilet(), cs_gilet_court=gilet(1447), cs_brasD=manche(132), cs_brasG=manche(136), cs_brasDplie=manche(134), cs_brasGplie=manche(138), cs_fp=manche(637), cs_cape=cape(), cs_gants=gants(), cs_paquet=paquet(), cs_marque=marque(), cs_charge=charge(), cs_onde_charge=onde(VIF_R, VIF_R1), cs_etincelle=etincelle(), cs_bout1=bout(ENCRE), cs_bout2=bout(ROUGE), cs_onde_noire=onde((52, 48, 76), PAPIER), cs_onde_rouge=onde(ROUGE, PAPIER))
+    M.update(cs_arc=arc(), cs_arc_fp=arc_fp(), cs_gilet=gilet(), cs_gilet_court=gilet(1447), cs_brasD=manche(132), cs_brasG=manche(136), cs_brasDplie=manche(134), cs_brasGplie=manche(138), cs_fp=manche(637), cs_cape=cape(), cs_gants=gants(), cs_paquet=paquet(), cs_marque=marque(), cs_charge=charge(), cs_onde_charge=onde(VIF_R, VIF_R1), cs_etincelle=etincelle(), cs_bout1=bout(ENCRE), cs_bout2=bout(ROUGE), cs_onde_noire=onde((52, 48, 76), PAPIER), cs_onde_rouge=onde(ROUGE, PAPIER))
     for i, c in enumerate("shcd"): M[f"cs_signe{i + 1}"] = signe(c)
 if __name__ == "__main__":
     tout()

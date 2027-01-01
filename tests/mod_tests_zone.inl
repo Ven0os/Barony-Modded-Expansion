@@ -1,5 +1,7 @@
 	// Showdown et sa zone. cartesorts5 : chaque buff ; cartesorts6 : la seconde main, la table, les images ; hote10 / client10 : l'invite Gambler donne ses buffs a l'hote.
 	const int AIM_ = 0xFFC;
+	int zoneLvl = 0; // niveau du Gambler a la pose (0 : valeurs de base)
+	int zoneHp = 0; // vie du lanceur au moment de la pose (0 : pleine)
 	const char* boonNow() { static std::string text; text = ModClasses::testBoons(clientnum); std::replace(text.begin(), text.end(), '\n', ' '); return text.c_str(); }
 	bool boon(const char* what) { return ModClasses::testBoons(clientnum).find(what) != std::string::npos; }
 	void showdown(int buff, int aimed, bool stay = true, real_t tiles = 3.0) // une zone, et le lanceur dedans ou non
@@ -14,35 +16,39 @@
 			for ( const auto& one : h ) { for ( int c : one.second ) { lasting.push_back(c); } } // permanentes : une carte peut servir aux deux mains
 			setDeck({ D_ + 3 }, h, lasting); setDraw({ H_ + 9, C_ + 10 }); });
 		wait(4);
-		once([=]() { hp0s[0] = hpOf(preys[0]); castNowOf(SPELL_SHOWDOWN, std::min(tiles, 3.9) * 16.0); });
+		once([=]() { st()->LVL = zoneLvl; if ( zoneHp ) { st()->HP = zoneHp; } hp0s[0] = hpOf(preys[0]); castNowOf(SPELL_SHOWDOWN, std::min(tiles, 3.9) * 16.0); });
 		step([]() { return hpOf(preys[0]) < hp0s[0] || elapsed() > 200; });
 		wait(3);
 		if ( stay ) { once([]() { if ( Entity* e = uidToEntity(preys[0]) ) { me()->x = e->x - 12 * wayX; me()->y = e->y - 12 * wayY; } }); wait(4); }
 	}
 	void scenarioZone5()
 	{
-		static int life, mana, seen; static std::set<std::string> texts;
+		static int life, mana, seen, str0, dex0, int0; static std::set<std::string> texts;
 		once([]() { st()->MAXHP = 200; st()->MAXMP = 100; });
 		for ( int k = duoNumber() > 7 ? 9 : 0; k <= (duoNumber() > 7 ? 17 : 8); ++k ) // 5 et 6 : la premiere moitie ; 8 et 9 : la seconde
 		{
+			once([]() { ModClasses::testNoZone(); str0 = statGetSTR(st(), me()); dex0 = statGetDEX(st(), me()); int0 = statGetINT(st(), me()); });
 			showdown(k, 0);
 			once([=]() {
 				Entity* prey = uidToEntity(preys[0]);
 				const int blow = (int)std::lround(100 * ModClasses::hitBonus(prey, me(), DAMAGE_TABLE_SWORD, nullptr, 0)), spell = (int)std::lround(100 * ModClasses::hitBonus(prey, me(), DAMAGE_TABLE_MAGIC, nullptr, SPELL_FORCEBOLT));
 				const int walk = (int)std::lround(100 * ModClasses::dashSpeed(0)), cast = ModClasses::castTicks(0, 100), cost = getCostOfSpell(getSpellFromID(SPELL_FIREBALL), me()), plain = getSpellFromID(SPELL_FIREBALL)->mana;
-				static const int DMG[18] = { 0, 5, 10, -1, 0, 0, 15, 0, 0, 0, 0, 0, 0, 25, 0, 25, 0, 25 };
-				const bool fast = k == 7 || k == 14 || k == 17, quick = k == 9 || k == 14 || k == 17, cheap = k == 12 || k == 17;
+				const int dmg = k == 14 || k == 17 ? 20 : 0, str = k == 15 || k == 17 ? 4 : k == 1 ? 2 : 0, dex = k == 15 || k == 17 ? 4 : k == 2 ? 2 : 0, wits = k == 6 || k == 17 ? 3 : 0;
+				const int dulled = (int)std::lround(100 * ModClasses::hitBonus(me(), prey, DAMAGE_TABLE_SWORD, nullptr, 0));
+				const bool fast = k == 7 || k == 17, quick = k == 13 || k == 17, cheap = k == 12 || k == 17, swift = k == 9 || k == 17, weak = k == 4 || k == 17;
 				say("      %-16s : %d degats, coup %d, sort %d, pas %d, incantation %d, cout %d/%d ; %s", handLabel(k), hp0s[0] - hpOf(preys[0]), blow, spell, walk, cast, cost, plain, boonNow());
-				if ( k != 3 ) { check(spell == DMG[k] && blow == (k == 4 ? 20 : DMG[k]) && walk == (fast ? 120 : 100) && cast == (quick ? 70 : 100) && cost == (cheap ? (plain * 75 + 99) / 100 : plain) && (k ? *boonNow() != 0 : *boonNow() == 0), f("buff : %s", handLabel(k)).c_str()); }
+				if ( k != 3 ) { check(spell == dmg && blow == dmg && walk == (fast ? 120 : 100) && cast == (quick ? 70 : 100) && cost == (cheap ? (plain * 75 + 99) / 100 : plain) && (k ? *boonNow() != 0 : boon("No buff in this zone")), f("buff : %s", handLabel(k)).c_str());
+					const int gs = statGetSTR(st(), me()) - str0, gd = statGetDEX(st(), me()) - dex0, gi = statGetINT(st(), me()) - int0;
+					check(gs == str && gd == dex && gi == wits && boon("Attack Speed") == swift && dulled == (weak ? -10 : 0), f("%s : stats, vitesse, affaibli", handLabel(k)).c_str(), f("FOR %d DEX %d INT %d, affaibli %d", gs, gd, gi, dulled)); }
 			});
 			if ( k == 5 || k == 8 || k == 17 )
 			{
 				once([]() { life = st()->HP = 100; mana = st()->MP = 40; });
 				wait(154);
-				once([=]() { const int up = st()->HP - life, more = st()->MP - mana; check((k == 8 || (up >= 12 && up <= 18)) && (k == 5 || (more >= 3 && more <= 8)), "soin et mana, trois secondes", f("+%d PV, +%d PM", up, more)); });
+				once([=]() { const int up = st()->HP - life, more = st()->MP - mana; check((k == 8 || (up >= 12 && up <= 18)) && (k == 5 || (more >= 10 && more <= 20)), "soin et mana, trois secondes", f("+%d PV, +%d PM", up, more)); });
 			}
 			if ( k == 10 ) { once([]() { life = st()->HP = 200; me()->modHP(-40); check(st()->HP == 166, "Blaze : 40 degats en font 34", f("%d", life - st()->HP)); }); }
-			if ( k == 11 || k == 15 ) { once([]() { life = st()->HP = 200; me()->modHP(-20); const int first = st()->HP; me()->modHP(-20); check(first == 200 && st()->HP == 190, "30 PV temporaires encaissent d'abord", f("%d puis %d", first, st()->HP)); }); }
+			if ( k == 11 ) { once([]() { life = st()->HP = 200; me()->modHP(-20); const int first = st()->HP; me()->modHP(-20); check(first == 200 && st()->HP == 190, "30 PV temporaires encaissent d'abord", f("%d puis %d", first, st()->HP)); }); }
 			if ( k == 16 ) { once([]() { st()->HP = 5; me()->modHP(-50); const int left = st()->HP; check(left == 1 && !boon("lethal"), "la main du mort sauve une fois", f("%d PV ; %s", left, boonNow())); st()->HP = 200; }); wait(20); once([]() { check(!boon("lethal"), "et une seule par zone", boonNow()); }); }
 			if ( k == 3 ) { once([]() { texts.clear(); }); step([]() { texts.insert(boonNow()); keepAlive(); return elapsed() > 230; }); once([]() { check(texts.size() >= 2 && texts.size() <= 4, "Rainbow : le buff change toutes les deux secondes", f("%d", (int)texts.size())); for ( const auto& t : texts ) { say("        %s", t.c_str()); } }); }
 			if ( k == 17 ) { once([]() { check(handOn(SPELL_SHOWDOWN) == allHands().at(17), "Royal Flush permanente : elle reste"); }); wait(230); once([]() { check(*boonNow() == 0, "Royal Flush : cinq secondes", boonNow()); }); }
@@ -51,32 +57,51 @@
 				step([]() { seen = elapsed(); return *boonNow() == 0 || elapsed() > 700; });
 				once([]() { check(seen > 440 && seen < 510, "la zone dure 8 s, le buff 2 s de plus", f("%d ticks", seen)); });
 				showdown(2, 0);
-				once([]() { check(boon("Damage"), "de nouveau dedans"); me()->x -= 60 * wayX; me()->y -= 60 * wayY; });
+				once([]() { check(boon("Dexterity"), "de nouveau dedans"); me()->x -= 60 * wayX; me()->y -= 60 * wayY; });
 				step([]() { seen = elapsed(); return *boonNow() == 0 || elapsed() > 300; });
 				once([]() { check(seen > 85 && seen < 115, "sorti, il garde le buff deux secondes", f("%d ticks", seen)); });
 			}
 		}
+		if ( duoNumber() > 7 ) { return; }
+		once([]() { zoneLvl = 10; ModClasses::testNoZone(); str0 = statGetSTR(st(), me()); });
+		showdown(1, 0); once([]() { const int gain = statGetSTR(st(), me()) - str0; check(gain == 3, "niveau 10 : +2 Strength devient +3", f("+%d ; %s", gain, boonNow())); });
+		showdown(14, 0); once([]() { check(boon("+13% Damage"), "niveau 10 : les degats montent de 13 %", boonNow()); });
+		showdown(4, 0); once([]() { check(boon("-13% Damage"), "niveau 10 : Weakened aussi", boonNow()); });
+		showdown(9, 0); once([]() { check(boon("+26% Attack Speed"), "niveau 10 : la vitesse d'attaque aussi", boonNow()); });
+		once([]() { zoneLvl = 0; st()->LVL = 1; ModClasses::testNoZone(); });
 	}
 	void scenarioZone6()
 	{
-		static int lasted; static Uint32 pal;
+		static int lasted, life; static Uint32 pal;
 		once([]() { st()->MAXHP = 200; st()->MAXMP = 100; });
 		for ( int k = duoNumber() > 7 ? 9 : 0; k <= (duoNumber() > 7 ? 17 : 8); ++k ) // 5 et 6 : la premiere moitie ; 8 et 9 : la seconde
 		{
-			const bool allies = k == 1 || k == 2 || k == 3 || k == 6 || k >= 15, follow = k == 7 || k == 9 || k == 12 || k == 14, wide = k == 4 || k == 5 || k == 8 || k == 11 || k >= 15, lasts = k == 10 || k == 13 || k >= 15;
-			showdown(13, k, false, 3.9);
-			once([=]() { Entity* prey = uidToEntity(preys[0]); check((*boonNow() != 0) == follow, f("%s : la zone %s", handLabel(k), follow ? "le suit" : "reste au loin").c_str(), f("%.0f ; %s", hypot(prey->x - me()->x, prey->y - me()->y), boonNow()));
+			const bool follow = k == 1 || k == 7 || k == 14 || k == 16 || k == 17, far4 = k == 11 || k == 15 || k == 17, wide = far4 || k == 2 || k == 7 || k == 16;
+			const int stays = k == 12 || k == 15 || k == 17 ? 900 : k == 3 || k == 14 || k == 6 ? 700 : 500; // zone + 2 s (Two Pair : + 6 s)
+			const bool lasts = stays > 500;
+			showdown(14, k, false, 3.9);
+			once([=]() { Entity* prey = uidToEntity(preys[0]); check((*boonNow() != 0) == (follow || far4), f("%s : la zone %s", handLabel(k), follow ? "le suit" : far4 ? "l'atteint a 4 cases" : "reste au loin").c_str(), f("%.0f ; %s", hypot(prey->x - me()->x, prey->y - me()->y), boonNow()));
 				me()->x = prey->x - 41 * wayX; me()->y = prey->y - 41 * wayY; pal = dummy(1.4, true, 500, HUMAN); if ( Entity* e = uidToEntity(pal) ) { forceFollower(*me(), *e); e->monsterAllyIndex = 0; } });
 			wait(125);
 			once([=]() {
 				Entity *prey = uidToEntity(preys[0]), *e = uidToEntity(pal);
 				check((*boonNow() != 0) == (follow || wide), f("%s : a 2,5 cases", handLabel(k)).c_str(), boonNow());
-				const int help = e && prey ? (int)std::lround(100 * ModClasses::hitBonus(prey, e, DAMAGE_TABLE_SWORD, nullptr, 0)) : -1; check(help == (allies ? 25 : 0), f("%s : son compagnon", handLabel(k)).c_str(), f("+%d%%", help));
+				const int help = e && prey ? (int)std::lround(100 * ModClasses::hitBonus(prey, e, DAMAGE_TABLE_SWORD, nullptr, 0)) : -1; check(help == 10, f("%s : son compagnon buffe", handLabel(k)).c_str(), f("+%d%%", help));
 				me()->x = prey->x - 12 * wayX; me()->y = prey->y - 12 * wayY; });
-			if ( k == 0 || lasts ) { step([]() { lasted = elapsed(); keepAlive(); return *boonNow() == 0 && elapsed() > 5 ? true : elapsed() > 700; }); once([=]() { const int whole = lasted + 130; check(lasts ? whole > 640 && whole < 720 : whole > 440 && whole < 520, f("%s : duree", handLabel(k)).c_str(), f("%d ticks", whole)); }); }
+			if ( k == 0 || lasts ) { step([]() { lasted = elapsed(); keepAlive(); return *boonNow() == 0 && elapsed() > 5 ? true : elapsed() > 1000; }); once([=]() { const int whole = lasted + 130; check(whole > stays - 60 && whole < stays + 20, f("%s : duree", handLabel(k)).c_str(), f("%d ticks", whole)); }); }
 		}
+		if ( duoNumber() > 7 ) { return; }
+		once([]() { ModClasses::testNoZone(); });
+		once([]() { life = zoneHp = 100; }); showdown(13, 5, true, 1.5); once([]() { zoneHp = 0; });
+		once([]() { check(st()->HP - life >= 28 && st()->HP - life <= 36, "Red Hand : la pose soigne 15 %", f("+%d", st()->HP - life)); });
+		showdown(13, 4, false); wait(70);
+		once([]() { Entity* e = uidToEntity(preys[0]); check(e && e->getStats()->getEffectActive(EFF_SLOW), "Black Hand : les ennemis sont ralentis"); });
+		showdown(13, 9, false); wait(70);
+		once([]() { Entity* e = uidToEntity(preys[0]); check(e && e->flags[BURNING], "Straight : les ennemis brulent"); });
+		showdown(13, 13, false); once([]() { hp0s[0] = hpOf(preys[0]); }); wait(120);
+		once([]() { check(hpOf(preys[0]) < hp0s[0], "Trips : la zone blesse chaque seconde", f("%d", hp0s[0] - hpOf(preys[0]))); });
 	}
-	int zoneRings() { int n = 0; for ( node_t* e = map.entities->first; e; e = e->next ) { Entity* one = (Entity*)e->element; n += one->flags[NOUPDATE] && one->z > 6.9 && one->z < 7.1 && one->skill[5] == 9 && one->scalex > 1.2 && one->scalex < 2.1; } return n; }
+	int zoneRings() { int n = 0; for ( node_t* e = map.entities->first; e; e = e->next ) { Entity* one = (Entity*)e->element; n += one->flags[NOUPDATE] && one->z > 6.9 && one->z < 7.1 && one->skill[5] == 9 && one->scalex > 1.2 && one->scalex < 2.8; } return n; }
 	void scenarioZone10() // viser au sol : le cercle du jeu, l'anneau a la vraie taille, et rien avant d'attaquer
 	{
 		once([]() { st()->MAXHP = 200; st()->MAXMP = 100; });
@@ -107,7 +132,7 @@
 		once([]() { st()->MAXHP = 200; st()->MAXMP = 100; });
 		showdown(0, 0, false); wait(10); checkEnchanted(false, "hors de la zone : aucun effet");
 		showdown(0, 0); wait(10); checkEnchanted(true, "zone vide : l'effet est la");
-		once([]() { check(*boonNow() == 0, "et rien n'est ecrit", boonNow()); });
+		once([]() { check(boon("No buff in this zone"), "et l'effet dit qu'aucun buff n'est pose", boonNow()); });
 		wait(20); once([]() { players[0]->openStatusScreen(GUI_MODE_INVENTORY, INVENTORY_MODE_ITEM); }); wait(30); hover(20, 612, "zone_effet_vide");
 		once([]() { setDeck({ D_ + 3 }, { { SPELL_SHOWDOWN, allHands().at(10) } }); }); wait(6);
 		once([]() { check(boon("Damage taken"), "une main posee remplit la zone ouverte", boonNow()); }); hover(20, 612, "zone_effet_plein");
@@ -144,7 +169,7 @@
 			meteor(0);
 			once([=]() { client_classes[0] = CLASS_CARDSHARP; sum[k % 2] += lost(0); say("      %s : %d / %d / %d, %d PM, touche a %d ticks", k % 2 ? "Wizard" : "Gambler", lost(0), lost(1), lost(2), shotOf.mana, shotOf.first); if ( k == 0 ) { plain = lost(0); check(lost(0) > 0 && lost(1) > 0 && lost(2) > 0, "il touche toute la zone", f("%d %d %d", lost(0), lost(1), lost(2))); check(shotOf.mana >= 28 && shotOf.mana <= 31, "30 PM", f("%d", shotOf.mana)); } });
 		}
-		once([]() { const double by = sum[1] ? (double)sum[0] / sum[1] : 0; check(by > 1.15 && by < 1.35, "x1.25 pour un Gambler", f("%d contre %d : x%.2f", sum[0], sum[1], by)); });
+		once([]() { const double by = sum[1] ? (double)sum[0] / sum[1] : 0; check(by > 0.8 && by < 0.95, "x1.25 pour un Gambler, reduit au debut", f("%d contre %d : x%.2f", sum[0], sum[1], by)); });
 		once([]() { st()->shield = book; }); wait(6);
 		meteor(0, true); once([]() { say("      livre en main : %d", lost(0)); check(lost(0) > plain, "du livre beni en main, plus fort", f("%d contre %d", lost(0), plain)); });
 		once([]() { st()->setProficiency(PRO_SORCERY, 99); castSpellInit(me()->getUID(), getSpellFromID(SPELL_METEOR_CARD), true, false); check(!cast_animation[0].active, "a 99, meme le livre en main ne le lance pas"); st()->setProficiency(PRO_SORCERY, 100); });
@@ -204,12 +229,12 @@
 			once([]() { check(found, "Showdown est a la table", f("place %d", at)); }); step([]() { pointTable(44 + 44 * (at % 2), 68 + 44 * (at / 2)); return elapsed() > 6; }); once([]() { clicking = true; }); wait(3); once([]() { clicking = false; }); wait(4); once([]() { clicking = true; }); wait(3); once([]() { clicking = false; }); wait(4); }
 		once([]() { check(tableWord("spell name") == "Showdown" && tableWord("part text 0") == "Buff" && tableWord("part text 1") == "Zone", "deux mains : Buff et Zone", tableWord("spell name")); });
 		clickCard(S_ + 7); clickCard(H_ + 7);
-		once([]() { check(handOn(SPELL_SHOWDOWN).size() == 2 && tableWord("hand how") == "+10% Damage", "la Pair donne ses degats", tableWord("hand how")); });
+		once([]() { check(handOn(SPELL_SHOWDOWN).size() == 2 && tableWord("hand how") == "+2 Dexterity", "la Pair donne sa Dexterite", tableWord("hand how")); });
 		overTable(207, 200, "zone_table_buff");
 		clickTable(363, 57);
-		once([]() { check(tableWord("hand how") == "You alone, 2 tiles, 8s", "la seconde main est vide", tableWord("hand how")); });
+		once([]() { check(tableWord("hand how") == "2 tiles, 8s", "la seconde main est vide", tableWord("hand how")); });
 		for ( int c : { S_ + 4, H_ + 5, C_ + 6, D_ + 7 } ) { clickCard(c); }
-		once([]() { check(handOn(AIM_).size() == 4 && handOn(SPELL_SHOWDOWN).size() == 2 && tableWord("hand how") == "The zone follows you", "la Straight : la zone le suit", tableWord("hand how") + " " + deckNow()); });
+		once([]() { check(handOn(AIM_).size() == 4 && handOn(SPELL_SHOWDOWN).size() == 2 && tableWord("hand how") == "Burns foes inside", "la Straight : les ennemis brulent", tableWord("hand how") + " " + deckNow()); });
 		overTable(207, 200, "zone_table_zone"); overTable(536, 60, "zone_table_liste");
 		clickCard(S_ + 4); clickCard(S_ + 7);
 		once([]() { check(handOn(SPELL_SHOWDOWN).size() == 1, "une carte ne sert qu'a une main", deckNow()); });
@@ -234,26 +259,45 @@
 		openHost(); chooseClass("sanctifier"); waitGame(); placeGuest("place"); wait(60);
 		static Uint32 prey;
 		once([]() { prey = guestDummy(3.0, false, 9000); if ( Entity* e = uidToEntity(prey) ) { me()->x = e->x - 14 * wayX; me()->y = e->y - 14 * wayY; }
-			const std::string deck = deckAs({ D_ + 3 }, { { SPELL_SHOWDOWN, { S_ + 7, H_ + 8, C_ + 9, D_ + 10 } }, { AIM_, { S_ + 2, H_ + 2 } } }); stats[1]->attributes["mod_cards"] = deck; stats[1]->MP = stats[1]->MAXMP = 60; setDrawOf(1, { H_ + 9, C_ + 10 }); });
+			const std::string deck = deckAs({ D_ + 3 }, { { SPELL_SHOWDOWN, { S_ + 7, H_ + 7, C_ + 7 } }, { AIM_, { S_ + 2, H_ + 2 } } }); stats[1]->attributes["mod_cards"] = deck; stats[1]->MP = stats[1]->MAXMP = 60; setDrawOf(1, { H_ + 9, C_ + 10 }); });
 		wait(20); tell("lance");
-		step([]() { return ModClasses::castTicks(0, 100) == 70 || elapsed() > 400; });
-		once([]() { check(ModClasses::castTicks(0, 100) == 70, "l'hote profite de la zone de l'invite", ModClasses::testBoons(0)); check(ModClasses::testEnchanted(0), "l'hote est marque"); check(hpOf(prey) < 9000, "l'explosion blesse", f("%d", 9000 - hpOf(prey))); });
+		step([]() { return ModClasses::castTicks(0, 100) == 68 || elapsed() > 400; });
+		once([]() { check(ModClasses::castTicks(0, 100) == 68, "l'hote profite de la zone de l'invite", ModClasses::testBoons(0)); check(ModClasses::testEnchanted(0), "l'hote est marque"); check(hpOf(prey) < 9000, "l'explosion blesse", f("%d", 9000 - hpOf(prey))); });
 		wait(20); shot("duo_zone_hote");
 		await("entre"); wait(30);
-		once([]() { check(ModClasses::castTicks(1, 100) == 70, "l'invite aussi, une fois dedans", f("%.0f ; %s", hypot(guest()->x - uidToEntity(prey)->x, guest()->y - uidToEntity(prey)->y), ModClasses::testBoons(1).c_str())); }); tell("dedans");
-		await("vu"); wait(60);
+		once([]() { check(ModClasses::castTicks(1, 100) == 68, "l'invite aussi, une fois dedans", f("%.0f ; %s", hypot(guest()->x - uidToEntity(prey)->x, guest()->y - uidToEntity(prey)->y), ModClasses::testBoons(1).c_str())); }); tell("dedans");
+		await("vu");
+		// Card Throw de l'invite, qui tourne et recule : chez l'hote, chaque carte part de la ou il est et vise ou il regarde
+		static std::map<Uint32, real_t> born; static real_t worst, off, spread;
+		once([]() { removeAll(); setDrawOf(1, {}); stats[1]->MP = stats[1]->MAXMP; born.clear(); worst = off = spread = 0.0; guest()->teleport((int)(me()->x / 16), (int)(me()->y / 16)); });
+		wait(20); tell("tourne");
+		step([]() {
+			for ( Entity* e : flying(false) )
+			{
+				if ( born.count(e->getUID()) ) { continue; }
+				worst = std::max(worst, (real_t)fabs(remainder(e->yaw - guest()->yaw, 2 * PI))); off = std::max(off, (real_t)hypot(e->x - guest()->x, e->y - guest()->y));
+				for ( const auto& one : born ) { spread = std::max(spread, (real_t)fabs(remainder(e->yaw - one.second, 2 * PI))); }
+				born[e->getUID()] = e->yaw;
+			}
+			return elapsed() > 200;
+		});
+		once([]() { check(born.size() == 4 && worst < 0.15 && off < 16 && spread > 0.3, "Card Throw d'un invite qui tourne : chaque carte le suit", f("%d cartes, ecart %.3f, a %.1f, eventail %.2f", (int)born.size(), worst, off, spread)); });
+		tell("fini"); wait(60);
 	}
 	void scenarioClient10()
 	{
 		joinHost(); chooseClass("cardsharp"); waitGame(); takePlace("place"); await("lance");
-		once([]() { st()->attributes["mod_cards"] = deckAs({ D_ + 3 }, { { SPELL_SHOWDOWN, { S_ + 7, H_ + 8, C_ + 9, D_ + 10 } }, { AIM_, { S_ + 2, H_ + 2 } } }); setDrawOf(1, { H_ + 9, C_ + 10 }); });
+		once([]() { st()->attributes["mod_cards"] = deckAs({ D_ + 3 }, { { SPELL_SHOWDOWN, { S_ + 7, H_ + 7, C_ + 7 } }, { AIM_, { S_ + 2, H_ + 2 } } }); setDrawOf(1, { H_ + 9, C_ + 10 }); });
 		wait(5); once([]() { castNowOf(SPELL_SHOWDOWN); });
 		wait(110); shot("duo_zone_invite");
-		once([]() { int ring = 0, pips = 0; for ( node_t* n = map.entities->first; n; n = n->next ) { Entity* e = (Entity*)n->element; if ( e->flags[NOUPDATE] && !e->flags[INVISIBLE] ) { ring += e->scalex > 1.3 && e->scalex < 1.36 && e->z > 6.9 && e->z < 7.1; pips += fabs(e->scalex - 0.9) < 0.02 && fabs(e->z - 4.0) < 0.6; } } check(ring >= 1 && pips >= 4, "l'invite voit l'anneau et ses quatre couleurs", f("%d %d", ring, pips));
-			check(ModClasses::castTicks(0, 100) == 70, "l'invite sait que l'hote est dans la zone", ModClasses::testBoons(0)); });
-		once([]() { for ( node_t* n = map.entities->first; n; n = n->next ) { Entity* e = (Entity*)n->element; if ( e->flags[NOUPDATE] && e->scalex > 1.3 && e->scalex < 1.36 && e->z > 6.9 && e->z < 7.1 ) { me()->x = e->x - 22 * wayX; me()->y = e->y - 22 * wayY; } } }); // il marche dans l'anneau : chez lui, comme un vrai joueur
+		once([]() { int ring = 0, pips = 0; for ( node_t* n = map.entities->first; n; n = n->next ) { Entity* e = (Entity*)n->element; if ( e->flags[NOUPDATE] && !e->flags[INVISIBLE] ) { ring += e->scalex > 1.95 && e->scalex < 2.05 && e->z > 6.9 && e->z < 7.1; pips += fabs(e->scalex - 0.9) < 0.02 && fabs(e->z - 4.0) < 0.6; } } check(ring >= 1 && pips >= 4, "l'invite voit l'anneau et ses quatre couleurs", f("%d %d", ring, pips));
+			check(ModClasses::castTicks(0, 100) == 68, "l'invite sait que l'hote est dans la zone", ModClasses::testBoons(0)); });
+		once([]() { for ( node_t* n = map.entities->first; n; n = n->next ) { Entity* e = (Entity*)n->element; if ( e->flags[NOUPDATE] && e->scalex > 1.95 && e->scalex < 2.05 && e->z > 6.9 && e->z < 7.1 ) { me()->x = e->x - 22 * wayX; me()->y = e->y - 22 * wayY; } } }); // il marche dans l'anneau : chez lui, comme un vrai joueur
 		wait(20); tell("entre"); await("dedans");
-		once([]() { check(ModClasses::castTicks(1, 100) == 70, "son incantation raccourcit chez lui", ModClasses::testBoons(1)); });
+		once([]() { check(ModClasses::castTicks(1, 100) == 68, "son incantation raccourcit chez lui", ModClasses::testBoons(1)); });
 		checkEnchanted(true, "l'invite voit Card Enchantment en bas a gauche");
-		tell("vu"); wait(60);
+		tell("vu"); await("tourne");
+		once([]() { st()->MP = st()->MAXMP; castNowOf(SPELL_CARD_THROW); });
+		step([]() { me()->yaw += 0.02; return elapsed() > 150; });
+		await("fini"); wait(20);
 	}

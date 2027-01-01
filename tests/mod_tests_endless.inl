@@ -90,16 +90,16 @@
 				static const ItemType TOP[4] = { LEATHER_HELM, IRON_HELM, STEEL_HELM, CRYSTAL_HELM };
 				for ( int i = 0; i < turns; ++i ) { clean(); ModClasses::endlessMonster(e, s); for ( Item* one : { s->helmet, s->breastplate, s->gloves, s->shoes } ) { worn += one != nullptr; drops += one && one->isDroppable; } for ( int k = 0; k < 4; ++k ) { if ( s->helmet && s->helmet->type == TOP[k] ) { best = std::max(best, k); } } }
 				const real_t share = 100.0 * worn / (4 * turns); text += f("boucle %d : %d PV, armure %.0f %%, rang %d, %d %% a ramasser ; ", loops, s->HP, share, best, worn ? 100 * drops / worn : 0);
-				good = good && s->HP == 100 && s->MAXHP == 100 && fabs(share - (15 + 10 * loops)) < 5 && best == std::min(3, loops);
+				const int deep = ModClasses::shownFloor() < 40 ? 0 : 1 + (ModClasses::shownFloor() - 40) / 5; good = good && s->HP == (100 + 30 * loops) * (100 + 4 * deep) / 100 && s->MAXHP == s->HP && fabs(share - std::min(90, 35 + 15 * loops)) < 5 && best == std::min(3, loops);
 			}
-			check(good, "la vie ne monte plus, des armures de plus en plus souvent", text);
+			check(good, "+30 % de PV par boucle, +4 % tous les 5 etages des 40, des armures de plus en plus souvent", text);
 			const int once_ = s->MAXHP; ModClasses::endlessMonster(e, s); check(s->MAXHP == once_, "jamais deux fois");
 			clean(); forceFollower(*me(), *e); say("      chef %d, indice %d", e->getStats()->leader_uid, e->monsterAllyIndex); ModClasses::endlessMonster(e, s); check(s->HP == 100 && !s->helmet, "un compagnon ne change pas");
-			ModClasses::testEndless(3); Entity* rat = spawn(RAT, (long)me()->x + 20, (long)me()->y); Stat* r = rat->getStats(); for ( Item** slot : { &r->helmet, &r->breastplate } ) { *slot = nullptr; } r->attributes.erase("mod_scaled"); r->HP = r->MAXHP = 30; ModClasses::endlessMonster(rat, r); check(r->MAXHP == 30 && !r->helmet && !r->breastplate, "un rat garde sa vie, sans armure", f("%d", r->MAXHP));
+			ModClasses::testEndless(3); Entity* rat = spawn(RAT, (long)me()->x + 20, (long)me()->y); Stat* r = rat->getStats(); for ( Item** slot : { &r->helmet, &r->breastplate } ) { *slot = nullptr; } r->attributes.erase("mod_scaled"); r->HP = r->MAXHP = 30; ModClasses::endlessMonster(rat, r); check(r->MAXHP == 48 + 48 * 4 * 7 / 100 && !r->helmet && !r->breastplate, "un rat : +60 % puis +28 % de PV, sans armure", f("%d", r->MAXHP));
 		});
 		clearFloor(); wait(10);
 		once([]() {
-			const real_t a = meanBlow(1, 300), b = meanBlow(11, 300); check(a > 0 && fabs(b / a - 1.0) < 0.1, "de vrais coups : pas plus forts a la dixieme boucle", f("%.1f puis %.1f", a, b)); });
+			const real_t a = meanBlow(1, 300), b = meanBlow(11, 300); check(a > 0 && b / a > 1.6, "de vrais coups : plus forts dans les profondeurs (etage 353 : +126 %)", f("%.1f puis %.1f", a, b)); });
 		clearFloor();
 		// ils portent leurs armures a l'ecran
 		once([]() { st()->MAXHP = st()->HP = 5000; ModClasses::testEndless(8); });
@@ -109,7 +109,8 @@
 		once([]() { ModClasses::testEndless(2); });
 		clearFloor(); intoHouse(5);
 		once([]() { ModClasses::testAct = DO_DEAL; }); toTheDealer(); safeWait(20);
-		once([]() { Entity* d = theDealer(); check(d && d->getStats()->MAXHP == 150 + 45 * 5, "le Croupier garde sa vie", d ? f("%d PV", d->getStats()->MAXHP) : "absent"); ModClasses::testAct = 0; });
+		once([]() { Entity* foe = spawn(GOBLIN, (long)me()->x + 20, (long)me()->y); const int n = 1 + (ModClasses::shownFloor() - 40) / 5; const double hurt = ModClasses::deepForce(foe, me()), hits = ModClasses::deepForce(me(), foe); check(ModClasses::shownFloor() >= 40 && fabs(hurt - (1.0 - n / 100.0)) < 1e-6 && fabs(hits - (1.0 + 2 * n / 100.0)) < 1e-6, "1 % de reduction et 2 % de degats par palier", f("etage %d : recoit x%.2f, inflige x%.2f", ModClasses::shownFloor(), hurt, hits)); if ( foe ) { list_RemoveNode(foe->mynode); } });
+		once([]() { Entity* d = theDealer(); check(d && d->getStats()->MAXHP == (150 + 45 * 5) * 130 / 100 * 104 / 100, "etage 40 : le Croupier a 4 % de vie en plus", d ? f("%d PV", d->getStats()->MAXHP) : "absent"); ModClasses::testAct = 0; });
 	}
 	void scenarioEndless3() // sauvegarder a l'etage 36, reprendre depuis le menu ; une partie neuve repart normale
 	{
@@ -147,7 +148,7 @@
 		static const auto lich = [](int type) { for ( Entity* e : housed(type) ) { return (int)e->getStats()->MAXHP; } return 0; };
 		once([]() { ModClasses::testEndless(3); }); toFloor(35);
 		once([]() { before[0] = lich(LICH_FIRE); before[1] = lich(LICH_ICE); ModClasses::testEndless(0); }); toFloor(35);
-		once([]() { const int a = lich(LICH_FIRE), b = lich(LICH_ICE); check(a > 0 && b > 0 && before[0] == a && before[1] == b, "les derniers boss gardent leur vie a la troisieme boucle", f("%d et %d, contre %d et %d", before[0], before[1], a, b)); });
+		once([]() { const int a = lich(LICH_FIRE), b = lich(LICH_ICE); check(a > 0 && b > 0 && before[0] == a * 160 / 100 * 156 / 100 && before[1] == b * 160 / 100 * 156 / 100, "les derniers boss suivent les boucles et les profondeurs", f("%d et %d, contre %d et %d", before[0], before[1], a, b)); });
 		once([]() { looped = ModClasses::endlessLoop(); check(!looped && !loadnextlevel && ModClasses::testEndlessRun() == 0, "sans le choix, rien ne boucle"); });
 		throughTheEnd();
 		once([]() { check(victory > 0 && !loadnextlevel && currentlevel == 35, "la partie normale se gagne", f("victoire %d", victory)); });

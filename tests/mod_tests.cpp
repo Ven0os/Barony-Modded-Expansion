@@ -2214,6 +2214,7 @@ namespace
 	#include "mod_tests_legendes.inl"
 	#include "mod_tests_tease.inl"
 	#include "mod_tests_galerie.inl"
+	#include "mod_tests_slime.inl"
 
 	void tick()
 	{
@@ -2231,7 +2232,7 @@ namespace
 			if ( throwing == 6 ) { clicking = true; }
 			if ( throwing == 12 ) { clicking = false; throwAt = 0.0; throwing = 0; self->pitch = 0; }
 		}
-		if ( clicking ) { Input::mouseButtons[SDL_BUTTON_LEFT] = true; } else if ( current > 0 && steps.size() && getenv("MODTEST") && (!strncmp(getenv("MODTEST"), "vfx", 3) || !strncmp(getenv("MODTEST"), "objets", 6) || !strncmp(getenv("MODTEST"), "galerie", 7) || !strncmp(getenv("MODTEST"), "colosse", 7) || !strncmp(getenv("MODTEST"), "hex", 3) || !strncmp(getenv("MODTEST"), "endless", 7) || !strncmp(getenv("MODTEST"), "cartes", 6) || !strncmp(getenv("MODTEST"), "maison", 6) || !strncmp(getenv("MODTEST"), "fusil", 5) || !strncmp(getenv("MODTEST"), "assassin", 8) || !strncmp(getenv("MODTEST"), "tenue", 5) || !strncmp(getenv("MODTEST"), "chrono", 6) || (!strncmp(getenv("MODTEST"), "client", 6) && !intro)) ) { Input::mouseButtons[SDL_BUTTON_LEFT] = false; }
+		if ( clicking ) { Input::mouseButtons[SDL_BUTTON_LEFT] = true; } else if ( current > 0 && steps.size() && getenv("MODTEST") && (!strncmp(getenv("MODTEST"), "vfx", 3) || !strncmp(getenv("MODTEST"), "objets", 6) || !strncmp(getenv("MODTEST"), "galerie", 7) || !strncmp(getenv("MODTEST"), "colosse", 7) || !strncmp(getenv("MODTEST"), "hex", 3) || !strncmp(getenv("MODTEST"), "endless", 7) || !strncmp(getenv("MODTEST"), "cartes", 6) || !strncmp(getenv("MODTEST"), "maison", 6) || !strncmp(getenv("MODTEST"), "fusil", 5) || !strncmp(getenv("MODTEST"), "assassin", 8) || !strncmp(getenv("MODTEST"), "tenue", 5) || !strncmp(getenv("MODTEST"), "slime", 5) || !strncmp(getenv("MODTEST"), "chrono", 6) || (!strncmp(getenv("MODTEST"), "client", 6) && !intro)) ) { Input::mouseButtons[SDL_BUTTON_LEFT] = false; }
 		static bool init = false, over = false;
 		if ( over ) { return; }
 		const char* wanted = getenv("MODTEST");
@@ -2239,9 +2240,12 @@ namespace
 		static std::string name;
 		if ( name.empty() ) { for ( const char* c = wanted; *c && !isdigit(*c); ++c ) { name += *c; } } // thana2 = thana dans son dossier
 		const char* mode = name.c_str();
-		const bool menuMode = !strcmp(mode, "menu") || !strcmp(mode, "hote") || !strcmp(mode, "client") || !strcmp(mode, "livre");
+		const bool menuMode = !strcmp(mode, "menu") || !strcmp(mode, "hote") || !strcmp(mode, "client") || !strcmp(mode, "livre") || !strcmp(mode, "slimemenu");
 		if ( intro && !strcmp(mode, "fusilrobot") && stats[0] ) { stats[0]->playerRace = RACE_AUTOMATON; } // comme le menu avec le DLC
 		if ( intro && !strcmp(mode, "golem") && stats[0] ) { stats[0]->playerRace = RACE_STONE_GOLEM; stats[0]->stat_appearance = 0; }
+		if ( intro && (!strcmp(mode, "slimeclasse") || !strncmp(mode, "slimetenue", 10) || !strcmp(mode, "slimehair") || !strcmp(mode, "slimeui") || !strcmp(mode, "slimelieu")) && stats[0] ) { stats[0]->playerRace = RACE_SLIME; stats[0]->stat_appearance = 0; }
+		if ( intro && !strcmp(getenv("MODTEST"), "galerie11") && stats[0] ) { stats[0]->playerRace = RACE_SLIME; stats[0]->stat_appearance = 0; }
+		if ( intro && !strcmp(mode, "slime") && stats[0] ) { stats[0]->playerRace = RACE_SLIME; stats[0]->stat_appearance = 0; }
 		if ( intro && !strcmp(mode, "soldat") && stats[0] ) { stats[0]->playerRace = RACE_CARD_SOLDIER; stats[0]->stat_appearance = 0; stats[0]->sex = strstr(wanted, "2") ? FEMALE : MALE; }
 		if ( !init )
 		{
@@ -2268,6 +2272,13 @@ namespace
 			else if ( !strncmp(mode, "chrono", 6) ) { scenarioChronomancien(); }
 			else if ( !strcmp(mode, "serviteurs") ) { scenarioServiteurs(); }
 			else if ( !strcmp(mode, "golem") ) { scenarioGolem(); }
+			else if ( !strcmp(mode, "slime") ) { scenarioSlime(); }
+			else if ( !strcmp(mode, "slimeclasse") ) { scenarioSlimeClasse(); }
+			else if ( !strcmp(mode, "slimehair") ) { scenarioSlimeHair(); }
+			else if ( !strcmp(mode, "slimemenu") ) { scenarioSlimeMenu(); }
+			else if ( !strcmp(mode, "slimetenue") ) { scenarioSlimeTenue(); }
+			else if ( !strcmp(mode, "slimelieu") ) { scenarioSlimeLieu(); }
+			else if ( !strcmp(mode, "slimeui") ) { scenarioSlimeUI(); }
 			else if ( !strcmp(mode, "soldat") ) { scenarioSoldat(strstr(wanted, "2") != nullptr); }
 			else if ( !strcmp(mode, "colosse") ) { scenarioColosse(); }
 			else if ( !strcmp(mode, "colossevue") ) { scenarioColosseVue(); }
@@ -2284,13 +2295,14 @@ namespace
 			else if ( !strcmp(mode, "tenue") ) { scenarioTenue(); }
 			else if ( !strcmp(mode, "tease") ) { scenarioTease(); }
 			else if ( !strcmp(mode, "galerie") ) { scenarioGalerie(); }
+			else if ( !strcmp(mode, "baton") ) { scenarioBaton(); }
 			else if ( !strncmp(mode, "legendes", 8) ) { scenarioLegendes(); }
 			else if ( !strncmp(mode, "assassin", 8) ) { scenarioAssassin(); }
 			else if ( !strcmp(mode, "temoin") ) { scenarioWitness(); }
 			else if ( !strcmp(mode, "fr") ) { scenarioFrenchNoAccents(); }
 			else if ( !strcmp(mode, "frsans") ) { scenarioFrenchNoAccents(); }
-			else if ( !strcmp(mode, "hote") ) { const int n = duoNumber(); n == 10 ? scenarioHost10() : n == 1 ? scenarioHost1() : n == 2 ? scenarioHost2() : n == 3 ? scenarioHost3() : n == 4 ? scenarioHost4() : n == 9 ? scenarioHost9() : n == 8 ? scenarioHost8() : n == 7 ? scenarioHost7() : n == 6 ? scenarioHost6() : n == 5 ? scenarioHost5() : scenarioHost(); }
-			else if ( !strcmp(mode, "client") ) { const int n = duoNumber(); n == 10 ? scenarioClient10() : n == 1 ? scenarioClient1() : n == 2 ? scenarioClient2() : n == 3 ? scenarioClient3() : n == 4 ? scenarioClient4() : n == 9 ? scenarioClient9() : n == 8 ? scenarioClient8() : n == 7 ? scenarioClient7() : n == 6 ? scenarioClient6() : n == 5 ? scenarioClient5() : scenarioClient(); }
+			else if ( !strcmp(mode, "hote") ) { const int n = duoNumber(); n == 11 ? scenarioHost11() : n == 10 ? scenarioHost10() : n == 1 ? scenarioHost1() : n == 2 ? scenarioHost2() : n == 3 ? scenarioHost3() : n == 4 ? scenarioHost4() : n == 9 ? scenarioHost9() : n == 8 ? scenarioHost8() : n == 7 ? scenarioHost7() : n == 6 ? scenarioHost6() : n == 5 ? scenarioHost5() : scenarioHost(); }
+			else if ( !strcmp(mode, "client") ) { const int n = duoNumber(); n == 11 ? scenarioClient11() : n == 10 ? scenarioClient10() : n == 1 ? scenarioClient1() : n == 2 ? scenarioClient2() : n == 3 ? scenarioClient3() : n == 4 ? scenarioClient4() : n == 9 ? scenarioClient9() : n == 8 ? scenarioClient8() : n == 7 ? scenarioClient7() : n == 6 ? scenarioClient6() : n == 5 ? scenarioClient5() : scenarioClient(); }
 			else if ( !strcmp(mode, "livre") ) { scenarioLivre(); }
 			else if ( !strcmp(mode, "objets") ) { scenarioObjets(); }
 			else if ( menuMode ) { scenarioMenu(); }

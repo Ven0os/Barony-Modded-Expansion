@@ -85,8 +85,10 @@ def soldat(c, pose):
         y0 = CY + (7 if cote > 0 else -8); ep = (lx, y0 + .5, haut + 4.5); v.tube(ep, coude, 1.5, lambda i, j, k: clair if (i + k) % 4 < 2 else PAPIER); v.tube(coude, main, 1.4, lambda i, j, k: clair if (i + k) % 4 < 2 else PAPIER); v.boule(*main, 2.1, 1.9, 2.1, lambda i, j, k: LIN if (i + j + k) % 5 else LIN1)
     A = arme(c); yd = CY + 9
     if pose == "attaque":
-        m = (lx + 11, yd + .5, haut + 6.5); bras(1, m, (lx + 5, yd, haut + 7)); bras(-1, (lx + 7, CY - 7.5, haut + 8), (lx + 3, CY - 8, haut + 9))
-        for u, w, e, q in A: v.p(m[0] - 7 + u, yd + e, m[2] - w, q)
+        m = (lx + 9, yd + .5, haut + 4.5); bras(1, m, (lx + 4, yd, haut + 7)); bras(-1, (lx + 7, CY - 7.5, haut + 8), (lx + 3, CY - 8, haut + 9))
+        for u, w, e, q in A:                                                             # la lame plonge a 50 degres : a plat, elle traversait la camera du joueur vise
+            for k in (0, .5):
+                d = u - 7 + k; v.p(round(m[0] + d * .64 - w * .77), yd + e, round(m[2] + d * .77 - w * .64), q)
     else:
         q0 = -g * .5; m = (lx + 5 + q0, yd + .5, haut + 11.5); bras(1, m, (lx + 1 + q0 / 2, yd, haut + 9)); bras(-1, (lx + 2 - q0, CY - 8.5, haut + 13), (lx - q0 / 2, CY - 8.5, haut + 9))
         cale = {"s": 9, "h": 5, "c": 5, "d": 10}[c]
@@ -429,13 +431,13 @@ def machine():  # la machine a sous : trois sevens, un levier, un bac a pieces
     return v.grain(.06, 91)
 def poteau():  # le poteau des files d'attente
     v = V(9, 9, 17); v.cylindre(4.5, 4.5, 15, 16, 4.4, lambda x, y, z: OR2 if z == 16 else OR); v.cylindre(4.5, 4.5, 3, 14, 1.2, lambda x, y, z: OR1 if x + y < 8 else OR); v.cylindre(4.5, 4.5, 3, 5, 2, OR2); v.boule(4.5, 4.5, 1.8, 2, 2, 1.8, OR1); return v.grain(.06, 93)
-def corde():  # la corde de velours, entre deux poteaux distants d'une case
-    v = V(3, 32, 12)
-    for y in range(32):
-        z = 1.5 + 7.5 * (1 - ((y - 15.5) / 15.5) ** 2)
+def corde():  # la corde de velours, d'axe en axe de deux poteaux distants de 32 unites (ROPE_SPAN) ; ses bouts : un crochet dans la bague du poteau, puis un embout d'or
+    v = V(3, 64, 12)
+    for y in range(64):
+        b = min(y, 63 - y); z = 1.5 + 8.2 * (1 - ((max(b, 3) - 31.5) / 28.5) ** 2)
         for x in range(3):
             for k in range(-1, 2):
-                if abs(x - 1) + abs(k) < 2: v.p(x, y, z + k, OR if y in (0, 1, 30, 31) else SANG1 if (y + k + x) % 4 == 0 else ROUGE if k < 0 else ROUGE2)
+                if abs(x - 1) + abs(k) < (1 if b < 3 else 2): v.p(x, y, z + k, OR1 if b < 3 or b == 6 else OR if b < 6 else SANG1 if (y + k + x) % 4 == 0 else ROUGE if k < 0 else ROUGE2)
     return v.grain(.05, 95)
 SANG1 = (212, 66, 60)
 def tresor(k):  # un tas de pieces, quelques gemmes

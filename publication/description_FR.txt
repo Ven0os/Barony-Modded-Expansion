@@ -1,5 +1,5 @@
 [h1]BARONY MODDED EXPANSION[/h1]
-De nouvelles classes, une nouvelle race et un donjon bonus avec son boss, en solo ou en coop. Tout est dessiné, écrit et équilibré pour se fondre dans Barony. [i]Anciennement « MO: Classes ». Le mod est en anglais, comme le jeu.[/i]
+De nouvelles classes, une nouvelle race, un mode sans fin et un donjon bonus avec son boss, en solo ou en coop. [i]Anciennement « MO: Classes ».[/i]
 
 [h1]À LIRE AVANT DE JOUER[/h1]
 [b]S'abonner ne suffit pas, et PLAY MODDED GAME ne marchera pas.[/b]
@@ -8,8 +8,8 @@ Ce mod demande un .exe modifié : il installe une [b]copie moddée séparée[/b]
 [olist]
 [*]Abonne-toi et attends la fin du téléchargement.
 [*]Dans ta bibliothèque Steam : clic droit sur Barony > Gérer > Parcourir les fichiers locaux. Remonte jusqu'à [i]steamapps[/i], puis ouvre [i]workshop\content\371970\3861593525[/i].
-[*]Double-clique sur [b]Install.bat[/b] et réponds aux questions (environ 1,3 Go).
-[*]Lance le jeu avec le [b]raccourci du bureau[/b] ou le barony.exe du nouveau dossier, [b]pas depuis Steam[/b]. Garde Steam ouvert.
+[*]Double-clique sur [b]Install.bat[/b] et réponds aux questions.
+[*]Lance le jeu avec le [b]raccourci du bureau[/b] ou le barony.exe du nouveau dossier, [b]pas depuis Steam[/b].
 [/olist]
 
 [b]Mise à jour : relance Install.bat[/b] sur le même dossier, tes sauvegardes moddées sont gardées.
@@ -23,8 +23,21 @@ Ce mod demande un .exe modifié : il installe une [b]copie moddée séparée[/b]
 [*]Garde le salon en [b]Friends Only[/b].
 [/list]
 
+[h1]MODE SANS FIN[/h1]
+Au début de la partie, parle au [b]Wanderer[/b] et choisis pour tout le groupe :
+[list]
+[*][b]Normal Run :[/b] bats le dernier boss et échappe-toi, comme d'habitude.
+[*][b]Endless Run :[/b] bats le dernier boss et le donjon recommence à l'[b]étage 36[/b], avec ton personnage et tout ton équipement. Puis étage 71, étage 106...
+[*]À partir de l'étage 36, les monstres sont plus résistants, plus forts et 20 % plus nombreux, et [b]tous les monstres peuvent apparaître à tous les étages[/b]. À chaque boucle, ils sont plus nombreux à porter une armure, de mieux en mieux forgée.
+[/list]
+
 [h1]LES CLASSES[/h1]
-[i]Tous les chiffres sont sur les fiches, dans les images plus haut.[/i]
+[b]HUMANOID SLIME[/b] - Dévore les créatures et prend leur forme
+[list]
+[*][b]Predation :[/b] dévore un ennemi sous 5 % de PV.
+[*][b]Metamorphosis :[/b] prends la forme, les stats et les sorts d'une créature dévorée. Plus tu en manges, plus la forme est forte.
+[*]Il porte une armure impossible à retirer, et seulement des accessoires.
+[/list]
 
 [b]SANCTIFIER[/b] - Se bat à mains nues et change le butin en or
 [list]
@@ -40,23 +53,25 @@ Ce mod demande un .exe modifié : il installe une [b]copie moddée séparée[/b]
 
 [b]GUNSLINGER[/b] - Un seul fusil pour toute la partie, [i]très difficile[/i]
 [list]
-[*]Une amélioration par étage, un effet tous les 5 étages parmi 15 (Tesla, Ricochet, Homing...) et un sort intégré pour de bon à l'étage 10.
+[*]Une amélioration par étage, un effet tous les 5 étages parmi 15 (Tesla, Ricochet, Scavenger...) et un sort intégré pour de bon à l'étage 10.
 [*]15 balles par chargeur, rechargé seulement avec la touche [b]Reload[/b] (R).
 [/list]
 
 [b]ASSASSIN[/b] - Disparaît, puis frappe dans le dos
 [list]
-[*]Accroupis-toi la main gauche libre pour devenir invisible. [b]Backstab[/b] est un coup critique qui ignore l'armure.
+[*]Accroupis-toi la main gauche libre pour devenir invisible. [b]Backstab[/b] est un coup critique qui ignore l'armure, sur les ennemis, les humains et les marchands. Les pièges ne te remarquent pas non plus.
 [*][b]Shadow Dash[/b], et deux [b]Shadow Daggers[/b] qui ouvrent des plaies profondes.
 [/list]
 
 [b]CHRONOMANCER[/b] - Frappe deux fois, remonte le temps
 [list]
-[*][b]The Echo[/b] répète tes coups de mêlée 1,8 s plus tard.
-[*][b]Rewind[/b] te ramène où tu étais il y a 3 s et rend les PV perdus depuis.
+[*][b]The Echo[/b] répète tes coups, tes tirs et tes sorts de dégâts 0,7 s plus tard.
+[*][b]Time Rift[/b] déchire le temps là où tu vises : ennemis ralentis, +20 % de dégâts de l'Écho.
+[*][b]Rewind[/b] te ramène où tu étais il y a 3 s et rend les PV perdus.
+[*][b]Dial Robe[/b] : l'Écho lance aussi les sorts que tu apprends, gratuitement.
 [/list]
 
-[b]COLOSSUS[/b] - Une statue vivante qui protège le groupe
+[b]COLOSSUS[/b] - Une statue qui protège le groupe
 [list]
 [*][b]Stone Form[/b] absorbe 80 % des dégâts et attire les ennemis, puis la pierre [b]éclate[/b].
 [*]Tous les 100 dégâts encaissés, tu gagnes des PV max pour de bon et ton corps grandit.
@@ -70,37 +85,40 @@ Ce mod demande un .exe modifié : il installe une [b]copie moddée séparée[/b]
 
 [b]GAMBLER[/b] - Joue au poker avec ses sorts, [i]la plus complexe[/i]
 [list]
-[*]Trouve une carte à chaque étage. Sur la [b]Card Table[/b], pose jusqu'à 4 cartes sur chaque sort.
-[*][b]17 mains, chacune avec son effet :[/b] brûler, rebondir, exploser, aveugler, effrayer, lancer deux fois, ne rien coûter... Une [b]quinte royale[/b] fait tout, une fois.
-[*][b]Pioche[/b] avec la touche Reload (R), comme au blackjack : jusqu'à 21, tes cartes renforcent attaques et sorts. Au-dessus de 21, tout est perdu.
+[*]Trouve une carte à chaque étage. Sur la [b]Card Table[/b], pose jusqu'à 4 cartes sur chaque sort, et choisis les sorts qui y sont.
+[*][b]17 mains, chacune avec son effet :[/b] brûler, rebondir, exploser, rendre confus, effrayer, lancer deux fois, marquer un ennemi que tes cartes suivent... Une [b]quinte royale[/b] fait tout, une fois.
+[*][b]Pioche[/b] avec la touche Reload (R), comme au blackjack. Il faut une carte piochée pour lancer un sort, et la pioche fixe le nombre de cartes de Card Throw et Card Fan : jusqu'à 21, tes cartes renforcent attaques et sorts. Au-dessus de 21, tout est perdu.
 [/list]
 
 [h1]DONJON BONUS : THE HOUSE OF CARDS[/h1]
-[b]Ouvert à toutes les classes.[/b] À chaque étage, une carte-porte a 2,5 % de chance d'apparaître, 5 % avec un Gambler dans le groupe. Un bruit de cartes mélangées te prévient.
+[b]Ouvert à toutes les classes.[/b] À chaque étage, un portail de cartes a 3,7 % de chance d'apparaître, 7,4 % avec un Gambler dans le groupe, 7,7 % avec un Card Soldier, 11,4 % avec les deux.
 [list]
 [*]Il ne coûte pas d'étage : entre à l'étage 23, tu restes à l'étage 23. En sortir te mène au 24.
 [*]Quatre salles gardées par des soldats-cartes, et des chambres fortes pleines de coffres : bats les soldats pour les ouvrir.
 [*][b]The Dealer[/b], un boss difficile en plusieurs phases. Plus l'étage est profond, plus il a de PV et de dégâts.
-[*]Une fois battu, un [b]croupier[/b] vend l'équipement du Gambler, des bijoux rares, des potions, des parchemins et plus. C'est cher.
-[*]Chaque Gambler choisit aussi un [b]atout[/b], une carte permanente qui améliore tous ses sorts.
+[*]Une fois battu, un [b]Card Merchant[/b] vend l'équipement du Gambler, des bijoux, des potions et le seul livre [b]Meteor Card[/b].
+[*]Chaque Gambler choisit aussi une [b]carte permanente[/b] parmi trois. Elle va sur tous les sorts à la fois et n'est jamais défaussée.
 [/list]
 [b]Toutes les classes peuvent porter ce qu'on y trouve :[/b]
 [list]
-[*][b]Ring of Gambling :[/b] +3 INT. Les ennemis que tu tues ont une chance de lâcher le double d'or. Elle monte avec ta Perception.
-[*][b]Amulet of Cards :[/b] chaque coup critique tire une carte qui change ses dégâts, de -50 % à +50 %. Bénie, elle donne aussi de l'INT ou de la DEX.
-[*]Toute la tenue du Gambler, souvent bénie.
+[*][b]Ring of Gambling :[/b] +3 INT. Les ennemis que tu tues ont une chance de lâcher le double d'or.
+[*][b]Amulet of Cards :[/b] chaque critique tire une carte qui change les dégâts critiques, de -50 % à +50 %. Bénie, elle donne aussi de l'INT ou de la DEX.
+[*][b]Gritted Seven :[/b] une carte tenue entre les dents. +1 dans une stat au hasard, plus si elle est bénie. Chaque 7e coup fait +7 % de dégâts et rend 7 % des PV max et 7 % des PM max.
 [/list]
 
 [h1]NOUVELLE RACE : STONE GOLEM[/h1]
-Jouable avec toutes les classes, sans DLC. Pousse les rochers à mains nues, porte n'importe quel poids, ignore poison et saignement, et [b]ne mange que des pierres[/b].
+Jouable avec toutes les classes, sans DLC. Ignore poison et saignement, et [b]ne mange que des pierres[/b]. Affamé, il peut manger un mur.
+
+[h1]NOUVELLE RACE : CARD SOLDIER[/h1]
+Un soldat de la House of Cards, jouable avec toutes les classes, sans DLC. [b]+4 % de chance de trouver un portail de la House of Cards[/b] à chaque étage. Rapide, résiste aux masses et aux tirs, ne saigne pas. Faible en mêlée, craint épées, haches et feu.
 
 [h1]À SAVOIR[/h1]
 [list]
 [*]Prévu pour Barony [b]5.0.2[/b] sous Windows.
-[*]Succès, statistiques et classements Steam sont désactivés avec ce mod.
-[*]Les cartes, textures, sons et musiques d'autres mods marchent : charge-les depuis [b]Mod Menu[/b].
+[*]Les succès et statistiques Steam fonctionnent avec ce mod. Pas de classements en ligne.
+[*]Les autres mods de cartes, textures et sons marchent ([b]Mod Menu[/b]).
 [*]Incompatible avec les mods qui changent le .exe ou les .json.
-[*]Tous les détails, et l'installation à la main : README.txt. Pour désinstaller, supprime la copie.
+[*]Détails : README.txt. Pour désinstaller, supprime la copie.
 [/list]
 
 Mod non officiel, sans lien avec Turning Wheel LLC, qui a créé Barony. Le .exe modifié est compilé depuis son code source ouvert (licence BSD 2-Clause, incluse).

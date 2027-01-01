@@ -1,5 +1,5 @@
 [h1]BARONY MODDED EXPANSION[/h1]
-New classes, a new race and a bonus dungeon with its own boss, for solo and co-op. Everything is drawn, written and balanced to feel like part of Barony. [i]Formerly "MO: Classes".[/i]
+New classes, a new race, an endless mode and a bonus dungeon with its own boss, for solo and co-op. Everything is drawn, written and balanced to feel like part of Barony. [i]Formerly "MO: Classes".[/i]
 
 [h1]REQUIRED - READ BEFORE PLAYING[/h1]
 [b]Subscribing is not enough, and PLAY MODDED GAME will not work.[/b]
@@ -23,8 +23,23 @@ This mod needs a modified .exe, so it installs a [b]separate modded copy[/b] of 
 [*]Keep the lobby on [b]Friends Only[/b].
 [/list]
 
+[h1]ENDLESS MODE[/h1]
+At the start of the game, speak to [b]the Wanderer[/b] and choose your run for the whole party:
+[list]
+[*][b]Normal Run:[/b] defeat the final boss and escape, as usual.
+[*][b]Endless Run:[/b] defeat the final boss and the dungeon starts again at [b]floor 36[/b], with your character and all your equipment. Then floor 71, floor 106...
+[*]From floor 36 on, monsters are tougher, stronger and 20% more numerous, and [b]any monster can appear on any floor[/b]. Each loop, more of them wear armor, of better and better quality.
+[/list]
+
 [h1]THE CLASSES[/h1]
 [i]Every number is on the class sheets, in the pictures above.[/i]
+
+[b]HUMANOID SLIME[/b] - Devours creatures and takes their shape
+[list]
+[*][b]Predation:[/b] devour an enemy below 5% HP.
+[*][b]Metamorphosis:[/b] take the shape, stats and spells of a creature you devoured. The more of them you eat, the stronger the shape.
+[*]It wears an armor that cannot be removed, and only accessories.
+[/list]
 
 [b]SANCTIFIER[/b] - Fights bare-handed and turns loot into gold
 [list]
@@ -40,20 +55,22 @@ This mod needs a modified .exe, so it installs a [b]separate modded copy[/b] of 
 
 [b]GUNSLINGER[/b] - One rifle for the whole run, [i]very hard[/i]
 [list]
-[*]An upgrade on every floor, an effect every 5 floors among 15 (Tesla, Ricochet, Homing...) and a spell embedded for good on floor 10.
+[*]An upgrade on every floor, an effect every 5 floors among 15 (Tesla, Ricochet, Scavenger...) and a spell embedded for good on floor 10.
 [*]15 rounds per magazine, reloaded only with the [b]Reload[/b] key (R).
 [/list]
 
 [b]ASSASSIN[/b] - Vanishes, then strikes from behind
 [list]
-[*]Sneak with your left hand free to turn invisible. [b]Backstab[/b] is a critical hit that ignores armor.
+[*]Sneak with your left hand free to turn invisible. [b]Backstab[/b] is a critical hit that ignores armor, on enemies, humans and shopkeepers alike. Traps don't notice you either.
 [*][b]Shadow Dash[/b], and two [b]Shadow Daggers[/b] that open Deep Wounds.
 [/list]
 
 [b]CHRONOMANCER[/b] - Hits twice, rewinds time
 [list]
-[*][b]The Echo[/b] repeats your melee blows 1.8 s later.
+[*][b]The Echo[/b] repeats your blows, shots and damaging spells 0.7 s later.
+[*][b]Time Rift[/b] tears time open where you aim: damage grows with INT, foes are Slowed and Rifted (+20% Echo damage), and the Echo casts it again.
 [*][b]Rewind[/b] takes you back to where you stood 3 s ago and restores the HP lost since then.
+[*][b]Dial Robe[/b]: the Echo also casts the spells you learn, for free.
 [/list]
 
 [b]COLOSSUS[/b] - A living statue that shields the party
@@ -70,34 +87,38 @@ This mod needs a modified .exe, so it installs a [b]separate modded copy[/b] of 
 
 [b]GAMBLER[/b] - Plays poker with spells, [i]the most complex[/i]
 [list]
-[*]Finds a card on every floor. On the [b]Card Table[/b], lay up to 4 cards on each spell.
-[*][b]17 hands, each with its own effect:[/b] burn, bounce, explode, blind, frighten, cast twice, cost no MP... A [b]Royal Flush[/b] does it all, once.
-[*][b]Draw[/b] with the Reload key (R), as in blackjack: up to 21, your cards boost attacks and spells. Above 21, you go Bust.
+[*]Finds a card on every floor. On the [b]Card Table[/b], lay up to 4 cards on each spell, and choose which spells are on it.
+[*][b]17 hands, each with its own effect:[/b] burn, bounce, explode, confuse, frighten, cast twice, mark a foe that your cards chase... A [b]Royal Flush[/b] does it all, once.
+[*][b]Draw[/b] with the Reload key (R), as in blackjack. You need a drawn card to cast, and your draw sets how many cards Card Throw and Card Fan use. Up to 21, your cards boost attacks and spells. Above 21, you go Bust.
 [/list]
 
 [h1]BONUS DUNGEON: THE HOUSE OF CARDS[/h1]
-[b]Open to every class.[/b] On each floor, a card door has a 2.5% chance to appear, 5% with a Gambler in the party. A sound of shuffled cards tells you it is there.
+[b]Open to every class.[/b] On each floor, a card portal has a 3.7% chance to appear, 7.4% with a Gambler in the party, 7.7% with a Card Soldier, 11.4% with both. A sound of shuffled cards tells you it is there.
 [list]
 [*]It doesn't cost you a floor: enter on floor 23 and you are still on floor 23. Leaving takes you to floor 24.
-[*]Four rooms kept by card soldiers, and vaults full of chests: beat the soldiers to open them.
-[*][b]The Dealer[/b], a hard boss in several phases. The deeper the floor, the more HP and damage he has.
-[*]Once he is beaten, a [b]Croupier[/b] sells the Gambler's equipment, rare jewelry, potions, scrolls and more. It is expensive.
-[*]Each Gambler also picks a [b]Trump[/b], a permanent card that improves all his spells.
+[*]Four rooms kept by card soldiers, and vaults full of chests: beat the soldiers to open them. Only one or two Gambler items hide in there.
+[*][b]The Dealer[/b], a hard boss in several phases. He hides behind a great shield while his monsters fight for him, or while you look for the right card. The deeper the floor, the more HP and damage he has.
+[*]Once he is beaten, a [b]Card Merchant[/b] sells all the Gambler's equipment, rare jewelry, potions, scrolls and the only [b]Meteor Card[/b] spellbook. It is expensive.
+[*]Each Gambler also picks a [b]permanent card[/b] out of three. The other cards serve one spell at a time: this one goes on every spell at once and is never discarded.
 [/list]
 [b]Any class can wear what you find there:[/b]
 [list]
 [*][b]Ring of Gambling:[/b] +3 INT. Enemies you kill have a chance to drop double gold. It grows with your Perception.
-[*][b]Amulet of Cards:[/b] every critical hit draws a card that changes its damage, from -50% to +50%. A blessed one also gives Intelligence or Dexterity.
+[*][b]Amulet of Cards:[/b] every critical hit draws a card that changes its Critical Damage, from -50% to +50%. A blessed one also gives Intelligence or Dexterity.
+[*][b]Gritted Seven:[/b] a card held between your teeth. +1 to a random stat, more when blessed. Every 7th hit deals +7% damage and restores 7% of your Max HP and 7% of your Max MP.
 [*]The whole Gambler set, often blessed.
 [/list]
 
 [h1]NEW RACE: STONE GOLEM[/h1]
-Playable with every class, no DLC needed. Pushes boulders with its bare hands, carries any weight, ignores poison and bleeding, and [b]only eats Rocks[/b].
+Playable with every class, no DLC needed. Pushes boulders with its bare hands, carries any weight, ignores poison and bleeding, and [b]only eats Rocks[/b]. When starving, it can eat a wall.
+
+[h1]NEW RACE: CARD SOLDIER[/h1]
+A soldier of the House of Cards, playable with every class, no DLC needed. [b]+4% chance to find a House of Cards portal[/b] on each floor, on top of the Gambler's bonus. Quick, immune to bleeding, resists maces and ranged attacks, but poor in melee and fears swords, axes and fire. The soldiers of the House are your friends.
 
 [h1]GOOD TO KNOW[/h1]
 [list]
 [*]Made for Barony [b]5.0.2[/b] on Windows.
-[*]Steam achievements, statistics and leaderboards are turned off with this mod.
+[*]Steam achievements and statistics work with this mod. Online leaderboards stay turned off.
 [*]Maps, textures, sounds and music from other mods work: load them from [b]Mod Menu[/b].
 [*]Not compatible with mods that replace the .exe or .json files.
 [*]All the details, and how to install by hand: README.txt. To uninstall, delete the copy.

@@ -40,13 +40,13 @@
 		return v;
 	}
 	void aim() { me()->yaw = atan2(wayY, wayX); me()->pitch = 0; }
-	void castNowOf(int spell, real_t away = 48.0) { aim(); if ( spell == SPELL_SHOWDOWN || spell == SPELL_METEOR_CARD ) { throwAt = away; throwing = 0; } castSpellInit(me()->getUID(), getSpellFromID(spell), false, false); }
+	void castNowOf(int spell, real_t away = 48.0) { ModClasses::testPioche(0); aim(); if ( spell == SPELL_SHOWDOWN || spell == SPELL_METEOR_CARD ) { throwAt = away; throwing = 0; } castSpellInit(me()->getUID(), getSpellFromID(spell), false, false); }
 	Uint32 preys[4]; int hp0s[4];
 	bool burning(int i) { Entity* e = uidToEntity(preys[i]); return e && e->flags[BURNING]; }
 	struct Cast { int mana, first, missiles, cards; bool fire[3]; std::set<Uint32> seenSpells, seenCards; Uint32 at, life; } shotOf; // ce qu'un lancer a fait : PM payes, ticks avant le premier projectile, projectiles vus
 	void castAndWatch(int spell, int limit = 220) // un lancer normal, suivi jusqu'a la fin des projectiles
 	{
-		once([=]() { shotOf = Cast(); keepAlive(); shotOf.at = ticks; shotOf.first = -1; castNowOf(spell); });
+		once([=]() { shotOf = Cast(); keepAlive(); shotOf.at = ticks; shotOf.first = -1; ModClasses::testPioche(0); castNowOf(spell); });
 		if ( spell == SPELL_SHOWDOWN ) // sa main vole en images : on compte ce qui est parti
 		{
 			step([]() { shotOf.mana = std::max(shotOf.mana, st()->MAXMP - st()->MP); return elapsed() > 150; });
@@ -269,7 +269,7 @@
 		openTheTable();
 		overTable(631, 23, "cartes_table_info");
 		once([]() { Frame* w = cardTable(); Frame* s = w ? w->findFrame("suits") : nullptr; const auto word = [&](const char* n) { Field* one = s ? s->findField(n) : nullptr; return std::string(one ? one->getText() : "-"); };
-			check(s && !s->isDisabled() && word("suit gift 0") == "+10% Damage" && word("suit gift 1") == "10% of Damage as Healing", "le bouton i montre les couleurs", word("suit gift 0") + " / " + word("suit gift 1") + " / " + word("suit gift 2") + " / " + word("suit gift 3")); });
+			check(s && !s->isDisabled() && word("suit gift 0") == "+10% card speed" && word("suit gift 1") == "10% of Damage as Healing", "le bouton i montre les couleurs", word("suit gift 0") + " / " + word("suit gift 1") + " / " + word("suit gift 2") + " / " + word("suit gift 3")); });
 		once([]() { check(cardTable() != nullptr, "la table s'ouvre sans paquet"); });
 		clickTable(662, 22); // la croix
 		once([]() { check(!cardTable(), "la croix la ferme"); });
@@ -410,14 +410,14 @@
 		for ( const One& one : suits )
 		{
 			setPreys();
-			once([=]() { setDeck({ one.card }); });
+			once([=]() { setDeck({ one.card }); setDraw({ one.card, one.card, one.card, one.card }); });
 			castAndWatch(SPELL_CARD_THROW);
-			once([=]() { const auto* s = uidToEntity(preys[0]) ? uidToEntity(preys[0])->getStats() : nullptr; say("      Card Throw, 10 de %s : %d degats, %d PM, depart a %d ticks, ralenti %d", one.what, lost(0), shotOf.mana, shotOf.first, s ? s->getEffectActive(EFF_SLOW) : -1); check(shotOf.cards == 4 && lost(0) >= 8 && lost(0) <= 13 && shotOf.mana == 5, f("Card Throw, %s : quatre cartes", one.what).c_str(), f("%d cartes, %d degats", shotOf.cards, lost(0))); });
+			once([=]() { const auto* s = uidToEntity(preys[0]) ? uidToEntity(preys[0])->getStats() : nullptr; say("      Card Throw, 10 de %s : %d degats, %d PM, depart a %d ticks, ralenti %d", one.what, lost(0), shotOf.mana, shotOf.first, s ? s->getEffectActive(EFF_SLOW) : -1); check(shotOf.cards == 4 && lost(0) >= 5 && lost(0) <= 13 && shotOf.mana <= 8 && shotOf.mana >= 5, f("Card Throw, %s : quatre cartes", one.what).c_str(), f("%d cartes, %d degats", shotOf.cards, lost(0))); });
 			once([=]() { // le cadeau de la couleur, PV et PM entames
 				st()->HP = 5; st()->MP = 20; plain = -1;
 			});
 			if ( &one == &suits[1] ) { once([]() { castNowOf(SPELL_CARD_THROW); }); wait(95); once([]() { st()->MP = 20; }); } // 10 % de 9 degats : le reste passe au lancer suivant
-			once([]() { shotOf = Cast(); shotOf.at = ticks; castNowOf(SPELL_CARD_THROW); });
+			once([]() { shotOf = Cast(); shotOf.at = ticks; ModClasses::testPioche(0); castNowOf(SPELL_CARD_THROW); });
 			wait(95);
 			once([=]() {
 				const Stat* s = uidToEntity(preys[0]) ? uidToEntity(preys[0])->getStats() : nullptr;
@@ -429,14 +429,14 @@
 			wait(3);
 		}
 		setPreys();
-		once([]() { setDeck({ S_ + 6, H_ + 8, C_ + 9, D_ + 4, S_ + 12 }); });
+		once([]() { setDeck({ S_ + 6, H_ + 8, C_ + 9, D_ + 4, S_ + 12 }); setDraw({ S_ + 6, H_ + 8, C_ + 9 }); });
 		castAndWatch(SPELL_CARD_FAN);
 		wait(60);
-		once([]() { check(lost(0) > 0 && lost(1) > 0 && lost(2) > 0 && shotOf.mana == 16, "Card Fan : une zone, les trois ennemis prennent une carte", f("%d PM, degats %d / %d / %d", shotOf.mana, lost(0), lost(1), lost(2))); });
+		once([]() { check(lost(0) > 0 && lost(1) > 0 && lost(2) > 0 && shotOf.mana == 22, "Card Fan : une zone, les trois ennemis prennent une carte", f("%d PM, degats %d / %d / %d", shotOf.mana, lost(0), lost(1), lost(2))); });
 		once([]() { for ( int i = 0; i < 3; ++i ) { hp0s[i] = hpOf(preys[i]); } setDeck({ D_ + 3 }, { { SPELL_CARD_FAN, { D_ + 2, C_ + 9, D_ + 13 } } }); aim(); });
 		castAndWatch(SPELL_CARD_FAN);
 		wait(60);
-		once([]() { check(shotOf.cards == 0 && lost(0) > 11 && lost(1) > 11 && lost(2) > 11, "Card Fan avec une main posee : l'eventail seul, aucune carte en plus", f("%d cartes en plus, degats %d / %d / %d", shotOf.cards, lost(0), lost(1), lost(2))); });
+		once([]() { check(lost(0) > 6 && lost(1) > 6 && lost(2) > 6, "Card Fan avec une main posee : chaque ennemi prend sa carte et la main", f("%d cartes en plus, degats %d / %d / %d", shotOf.cards, lost(0), lost(1), lost(2))); });
 		once([]() { for ( int i = 0; i < 3; ++i ) { hp0s[i] = hpOf(preys[i]); if ( Entity* e = uidToEntity(preys[i]) ) { e->flags[BURNING] = false; } } setDeck({ D_ + 3 }, { { SPELL_SHOWDOWN, { D_ + 2, C_ + 2 } } }); setDraw({ H_ + 9, C_ + 10, S_ + 2 }); aim(); });
 		castAndWatch(SPELL_SHOWDOWN); wait(20);
 		once([]() { check(shotOf.cards == 3 && lost(0) > 0 && !burning(0), "Showdown avec une Pair posee : les cartes piochees seules, sans feu", f("%d cartes, degats %d / %d / %d", shotOf.cards, lost(0), lost(1), lost(2))); });
@@ -447,7 +447,7 @@
 		removeAll(); wait(4); setPreys();
 		// les bonus se partagent entre les quatre cartes : le total monte une fois, pas quatre
 		static int bare, laidOn;
-		once([]() { hp0s[0] = hpOf(preys[0]); setDeck({ D_ + 3 }); });
+		once([]() { hp0s[0] = hpOf(preys[0]); setDeck({ D_ + 3 }); setDraw({ D_ + 3, D_ + 4, D_ + 5, D_ + 7 }); });
 		castAndWatch(SPELL_CARD_THROW); wait(40);
 		once([]() { bare = lost(0); hp0s[0] = hpOf(preys[0]); setDeck({ D_ + 3 }, { { SPELL_CARD_THROW, { D_ + 2, D_ + 6, D_ + 9, D_ + 12 } } }); });
 		castAndWatch(SPELL_CARD_THROW); wait(40);
@@ -470,7 +470,7 @@
 			once([=]() { corridor(6); keepAlive(); setDeck({ D_ + 3 }); man = dummy(3.0, true, 900, HUMAN); if ( Entity* e = uidToEntity(man) ) { e->getStats()->monsterForceAllegiance = Stat::MONSTER_FORCE_ALLEGIANCE_NONE; if ( k == 2 ) { e->monsterAcquireAttackTarget(*me(), MONSTER_STATE_PATH); } if ( k == 3 ) { forceFollower(*me(), *e); } } });
 			wait(5);
 			once([=]() { full = hpOf(man); aim(); if ( k == 2 ) { setDraw({ H_ + 9, C_ + 10 }); } castNowOf(k == 1 ? SPELL_CARD_FAN : k == 2 ? SPELL_SHOWDOWN : SPELL_CARD_THROW); });
-			wait(120);
+			step([]() { static std::set<Uint32> known; if ( elapsed() < 2 ) { known.clear(); } for ( Entity* e : flying(false) ) { if ( known.insert(e->getUID()).second ) { Entity* m = uidToEntity(man); say("      carte a %.1f, cap %.2f, humain a %.1f au cap %.2f", hypot(e->x - me()->x, e->y - me()->y), e->yaw, m ? hypot(m->x - me()->x, m->y - me()->y) : 0.0, m ? atan2(m->y - me()->y, m->x - me()->x) : 0.0); } } return elapsed() > 120; });
 			once([=]() { Entity* e = uidToEntity(man); check(k == 3 ? hpOf(man) >= full : hpOf(man) < full && e && e->monsterTarget == (Sint32)me()->getUID(), WHAT[k], f("%d puis %d PV", full, hpOf(man))); });
 			removeAll(); wait(4);
 		}
@@ -480,25 +480,53 @@
 		once([]() { check(shotOf.fire[0] && lost(0) > 0, "Three of a Kind sur un ennemi seul : l'explosion le brule", f("%d degats", lost(0))); });
 		removeAll(); wait(4);
 		setPreys();
-		// Card Throw : les quatre cartes suivent la meme ligne, meme si le regard tourne entre-temps
-		static real_t aimed, worst; static int seen;
-		once([]() { corridor(6); keepAlive(); setDeck({ D_ + 3 }); aim(); aimed = me()->yaw; worst = 0.0; seen = 0; castNowOf(SPELL_CARD_THROW); });
+		// Card Throw : chaque carte part de la ou il est et ou il regarde ; celles en vol gardent leur ligne. Sans bouger, puis en tournant et en marchant, puis une autre classe
+		static real_t worst, drift, off, spread; static std::map<Uint32, real_t> born;
+		for ( int k = 0; k < 3; ++k )
+		{
+			static int was;
+			once([=]() { corridor(6); keepAlive(); setDeck({ D_ + 3 }); setDraw({ D_ + 3, D_ + 4, D_ + 5, D_ + 7 }); worst = drift = off = spread = 0.0; born.clear(); castNowOf(SPELL_CARD_THROW); was = client_classes[0]; if ( k == 2 ) { client_classes[0] = CLASS_BARBARIAN; } });
+			step([=]() {
+				for ( Entity* e : flying(false) )
+				{
+					if ( born.count(e->getUID()) ) { drift = std::max(drift, (real_t)fabs(remainder(e->yaw - born[e->getUID()], 2 * PI))); continue; }
+					worst = std::max(worst, (real_t)fabs(remainder(e->yaw - me()->yaw, 2 * PI)));
+					off = std::max(off, (real_t)hypot(e->x - me()->x, e->y - me()->y));
+					for ( const auto& one : born ) { spread = std::max(spread, (real_t)fabs(remainder(e->yaw - one.second, 2 * PI))); }
+					born[e->getUID()] = e->yaw;
+				}
+				if ( k ) { me()->yaw += 0.02; me()->x -= 0.3 * wayX; me()->y -= 0.3 * wayY; } // le regard tourne, il recule
+				return elapsed() > 110;
+			});
+			once([=]() { client_classes[0] = was; check(born.size() == 4 && worst < 0.05 && off < 14 && drift < 0.005 && (k ? spread > 0.3 : spread < 0.005), k == 0 ? "Card Throw sans bouger : quatre cartes sur la meme ligne" : k == 1 ? "Card Throw en tournant et en reculant : chaque carte suit le lanceur" : "Card Throw d'une autre classe : les quatre cartes suivent aussi", f("%d cartes, ecart au regard %.3f, a %.1f du lanceur, eventail %.2f, derive en vol %.4f", (int)born.size(), worst, off, spread, drift)); });
+			removeAll(); wait(4);
+		}
+		// l'onde du lancer reste a ses pieds
+		static real_t loose; static int waves;
+		once([]() { corridor(6); keepAlive(); setDeck({ D_ + 3 }, { { SPELL_CARD_THROW, { S_ + 7, H_ + 7 } } }); setDraw({ D_ + 3, D_ + 4 }); loose = 0.0; waves = 0; castNowOf(SPELL_CARD_THROW); });
 		step([]() {
-			std::set<Uint32> all; static std::set<Uint32> known; if ( elapsed() < 2 ) { known.clear(); }
-			for ( Entity* e : flying(false) ) { { known.insert(e->getUID()); worst = std::max(worst, (real_t)fabs(remainder(e->yaw - aimed, 2 * PI))); } }
-			seen = (int)known.size();
-			return elapsed() > 110;
+			for ( node_t* n = map.entities->first; n; n = n->next ) { Entity* e = (Entity*)n->element; if ( e->flags[NOUPDATE] && e->skill[10] == 1 && e->parent == me()->getUID() && !e->flags[INVISIBLE] && e->fskill[6] < 0.1 && e->z > 6.5 && e->z < 7.5 ) { ++waves; loose = std::max(loose, (real_t)hypot(e->x - me()->x, e->y - me()->y)); } }
+			me()->yaw += 0.02; me()->x -= 0.3 * wayX; me()->y -= 0.3 * wayY; return elapsed() > 110;
 		});
-		once([]() { check(seen == 4 && worst < 0.005, "Card Throw : quatre cartes tout droit", f("%d cartes, ecart %.4f", seen, (double)worst)); });
+		once([]() { check(waves > 5 && loose < 1.5, "l'onde du lancer suit le lanceur", f("%d releves, %.2f au plus", waves, loose)); });
+		removeAll(); wait(4);
+		// Card Fan : le lanceur tourne et recule pendant l'incantation ; l'eventail s'ouvre autour de son regard du moment
+		once([]() { corridor(6); keepAlive(); setDeck({ D_ + 3 }); setDraw({ D_ + 3, D_ + 4, D_ + 5 }); worst = off = 0.0; born.clear(); castNowOf(SPELL_CARD_FAN); });
+		step([]() {
+			for ( Entity* e : flying(false) ) { if ( born.count(e->getUID()) ) { continue; } born[e->getUID()] = remainder(e->yaw - me()->yaw, 2 * PI); off = std::max(off, (real_t)hypot(e->x - me()->x, e->y - me()->y)); }
+			me()->yaw += 0.02; me()->x -= 0.3 * wayX; me()->y -= 0.3 * wayY; return elapsed() > 110;
+		});
+		once([]() { real_t sum_ = 0; for ( const auto& one : born ) { sum_ += one.second; worst = std::max(worst, (real_t)fabs(one.second)); } check(born.size() == 3 && fabs(sum_ / 3) < 0.05 && worst > 0.95 && worst < 1.06 && off < 14, "Card Fan en tournant et en reculant : l'eventail part du lanceur, autour de son regard", f("%d cartes, milieu %.3f, bord %.2f, a %.1f", (int)born.size(), sum_ / std::max(1, (int)born.size()), worst, off)); });
+		removeAll(); wait(4); once([]() { corridor(6); });
 		removeAll(); wait(4);
 		setPreys();
 		// un carquois en main : les sorts lancent toujours des cartes, jamais ses fleches
 		static Item* held; static int arrows, before;
-		once([]() { held = st()->shield; st()->shield = newItem(QUIVER_FIRE, EXCELLENT, 0, 20, 0, true, nullptr); before = st()->shield->count; arrows = 0; hp0s[0] = hpOf(preys[0]); setDeck({ D_ + 3 }); aim(); shotOf = Cast(); castNowOf(SPELL_CARD_THROW); });
+		once([]() { held = st()->shield; st()->shield = newItem(QUIVER_FIRE, EXCELLENT, 0, 20, 0, true, nullptr); before = st()->shield->count; arrows = 0; hp0s[0] = hpOf(preys[0]); setDeck({ D_ + 3 }); setDraw({ D_ + 3, D_ + 4, D_ + 5, D_ + 7 }); aim(); shotOf = Cast(); castNowOf(SPELL_CARD_THROW); });
 		step([]() { for ( Entity* e : flying() ) { shotOf.seenCards.insert(e->getUID()); } for ( node_t* n = map.entities->first; n; n = n->next ) { Entity* e = (Entity*)n->element; arrows += e->behavior == &actArrow && e->sprite >= 924 && e->sprite <= 930; } return elapsed() > 130; });
 		once([]() { check(!arrows && shotOf.seenCards.size() == 4 && st()->shield && st()->shield->count == before && !burning(0), "carquois equipe : quatre cartes, aucune fleche", f("%d cartes, %d fleches, %d dans le carquois", (int)shotOf.seenCards.size(), arrows, st()->shield ? st()->shield->count : -1)); free(st()->shield); st()->shield = held; });
 		// Showdown : refuse sans cartes, puis d'autant plus fort que la main est haute
-		once([]() { keepAlive(); castNowOf(SPELL_SHOWDOWN); });
+		once([]() { keepAlive(); setDraw({}, 0); aim(); throwAt = 48.0; throwing = 0; castSpellInit(me()->getUID(), getSpellFromID(SPELL_SHOWDOWN), false, false); });
 		wait(70); once([]() { throwAt = 0.0; clicking = false; me()->pitch = 0; });
 		once([]() { check(st()->MP == st()->MAXMP, "Showdown sans cartes : refuse, rien n'est paye", f("%d", st()->MP)); });
 		static const std::vector<int> draws[3] = { { S_ + 5, H_ + 7 }, { H_ + 9, C_ + 10 }, { H_ + 13, C_ + 1 } };
